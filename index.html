@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Content Control Center – Do Agency</title>
+<style>
+:root{
+  --brand:#14284b; --brand2:#f26b21; --bg:#f4f6fa; --card:#fff; --line:#e3e8f0;
+  --txt:#1b2333; --muted:#6b7689; --ok:#1f9d55; --warn:#d99a00; --bad:#d64545;
+  --r:12px; --sh:0 1px 3px rgba(20,40,75,.08);
+}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--txt)}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+/* login */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--brand),#244a85)}
+.lg{background:#fff;padding:32px;border-radius:16px;width:min(360px,92vw);box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.lg h1{margin:0 0 4px;font-size:20px;color:var(--brand)}
+.lg p{margin:0 0 18px;color:var(--muted);font-size:13px}
+.lg input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:12px}
+.lg button{width:100%;padding:11px;border:0;border-radius:10px;background:var(--brand2);color:#fff;font-weight:600}
+.err{color:var(--bad);font-size:13px;min-height:18px;margin-top:8px}
+/* app */
+header{background:var(--brand);color:#fff;padding:12px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+header h1{font-size:17px;margin:0;flex:1;min-width:220px}
+header h1 small{font-weight:400;opacity:.7;margin-left:6px}
+.badge{font-size:12px;padding:3px 9px;border-radius:20px;background:rgba(255,255,255,.15)}
+.hbtn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;padding:6px 12px;border-radius:8px}
+.hbtn.pri{background:var(--brand2);border-color:var(--brand2)}
+main{padding:16px 20px 40px;max-width:1400px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:14px 16px;margin-bottom:14px}
+.card h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.card h2 .sub{font-weight:400;color:var(--muted);font-size:12px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.f{display:flex;flex-direction:column;gap:3px}
+.f label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.f select,.f input{padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:#fff;min-width:130px}
+.f input[type=number]{min-width:70px;width:80px}
+.lnk{background:none;border:0;color:#2a62c9;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.chips .lb{font-size:12px;color:var(--muted);margin-right:4px;min-width:64px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:20px;padding:4px 11px;font-size:12.5px}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:var(--sh)}
+.kpi .t{font-size:12px;color:var(--muted)}
+.kpi .v{font-size:26px;font-weight:700;margin-top:2px}
+.kpi .s{font-size:12px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:1000px){.grid2{grid-template-columns:1fr}}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:600;color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.02em;padding:7px 8px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap}
+tr:hover td{background:#fafbfd}
+.bar{height:6px;background:#edf0f5;border-radius:4px;overflow:hidden;margin-top:4px;min-width:60px}
+.bar i{display:block;height:100%;border-radius:4px}
+.pills{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.pill{font-size:11px;padding:1px 7px;border-radius:10px;background:#eef2f8;color:#334}
+.pill.bad{background:#fde8e8;color:#a52b2b}.pill.ok{background:#e3f6ea;color:#1d6b3e}
+.alerts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:1000px){.alerts{grid-template-columns:1fr}}
+.al{border-radius:10px;padding:10px 12px;border:1px solid}
+.al h3{margin:0 0 6px;font-size:13px}
+.al ul{margin:0;padding-left:18px;font-size:12.5px}
+.al li{margin-bottom:3px}
+.al.r{background:#fff5f5;border-color:#f3c9c9}.al.y{background:#fffaf0;border-color:#f1dfae}.al.o{background:#fff6ef;border-color:#f6d2bb}
+.empty{color:var(--muted);font-size:12.5px}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;margin-top:6px}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.sugg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.sg{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.sg h3{margin:0 0 6px;font-size:13.5px}
+.sg ul{margin:0;padding-left:0;list-style:none;font-size:12.5px}
+.sg li{margin-bottom:5px}
+dialog{border:0;border-radius:14px;padding:0;width:min(640px,94vw);box-shadow:0 10px 50px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(10,20,40,.45)}
+.dh{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.dh h2{margin:0;font-size:16px}
+.db{padding:14px 18px;max-height:70vh;overflow:auto}
+.db h3{font-size:13.5px;margin:14px 0 6px}
+.db h3:first-child{margin-top:0}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;margin:0 6px 6px 0}
+.btn.pri{background:var(--brand2);border-color:var(--brand2);color:#fff}
+.db input[type=text],.db input[type=password]{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px}
+textarea{width:100%;min-height:80px;font:12px/1.4 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:8px;padding:8px}
+.note{font-size:12px;color:var(--muted)}
+.st{font-size:11.5px;padding:1px 7px;border-radius:10px;white-space:nowrap}
+.st.dang{background:#e3f6ea;color:#1d6b3e}.st.duyet{background:#e6eefc;color:#2a4f9c}.st.cho{background:#fff3d6;color:#8a6200}.st.huy{background:#eee;color:#777}.st.qh{background:#fde8e8;color:#a52b2b}
+details summary{cursor:pointer;font-weight:600;font-size:15px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1b2333;color:#fff;padding:9px 16px;border-radius:8px;font-size:13px;z-index:99}
+</style>
+</head>
+<body>
+
+<!-- ĐĂNG NHẬP -->
+<div id="login">
+  <form class="lg" id="lgForm">
+    <h1>Content Control Center</h1>
+    <p>Do Agency · Quản lý đăng bài đa kênh</p>
+    <input type="password" id="pw" placeholder="Mật khẩu" autocomplete="current-password" autofocus>
+    <button type="submit" id="lgBtn">Đăng nhập</button>
+    <div class="err" id="lgErr"></div>
+  </form>
+</div>
+
+<!-- ỨNG DỤNG -->
+<div id="app" class="hidden">
+<header>
+  <h1>Content Control Center <small>Do Agency</small></h1>
+  <span class="badge" id="srcBadge">–</span>
+  <button class="hbtn pri" id="btnData">Nhập dữ liệu</button>
+  <button class="hbtn" id="btnOut">Đăng xuất</button>
+</header>
+<main>
+  <div class="card">
+    <div class="filters">
+      <div class="f"><label>Tháng</label><select id="fMonth"></select></div>
+      <div class="f"><label>Từ ngày</label><input type="date" id="fFrom"></div>
+      <div class="f"><label>Đến ngày</label><input type="date" id="fTo"></div>
+      <div class="f"><label>Khách hàng</label><select id="fKh"></select></div>
+      <div class="f"><label>Kênh</label><select id="fCh"></select></div>
+      <div class="f"><label>Nhân sự</label><select id="fNs"></select></div>
+      <div class="f"><label>Trễ khi quá (giờ)</label><input type="number" id="fThr" min="0" step="0.5"></div>
+      <div class="f"><button class="lnk" id="btnReset">Xóa lọc</button></div>
+    </div>
+    <div class="chips" id="chipKh"></div>
+    <div class="chips" id="chipNs"></div>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="card">
+    <h2>Cảnh báo <span class="sub">tính đến hôm nay</span></h2>
+    <div class="alerts" id="alerts"></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card"><h2>Theo khách hàng <span class="sub">cam kết so với đã đăng</span></h2><div class="tw" id="tblKh"></div></div>
+    <div class="card"><h2>Theo nhân sự <span class="sub">khối lượng và đúng hạn</span></h2><div class="tw" id="tblNs"></div></div>
+  </div>
+
+  <div class="card">
+    <h2>Số bài đã đăng theo ngày <span class="sub">chia màu theo kênh</span></h2>
+    <div id="chart"></div>
+    <div class="legend" id="legend"></div>
+  </div>
+
+  <div class="card">
+    <h2>Đề xuất kênh theo khách <span class="sub">dựa trên 90 ngày gần nhất</span></h2>
+    <div class="sugg" id="sugg"></div>
+  </div>
+
+  <div class="card">
+    <details><summary>Danh sách bài trong kỳ (<span id="cntList">0</span>)</summary>
+      <div class="tw" id="tblList" style="margin-top:10px"></div>
+    </details>
+  </div>
+</main>
+</div>
+
+<!-- HỘP NHẬP DỮ LIỆU -->
+<dialog id="dlg">
+  <div class="dh"><h2>Nhập dữ liệu</h2><button class="btn" id="dlgClose">Đóng</button></div>
+  <div class="db">
+    <h3>1. Đọc từ Google Sheet</h3>
+    <p class="note" id="sheetNote">Link Sheet được giải mã bằng mật khẩu đăng nhập, không lưu dạng chữ trong code.</p>
+    <button class="btn pri" id="btnReload">Tải lại từ Sheet</button>
+    <button class="btn" id="btnSample">Dùng dữ liệu mẫu</button>
+
+    <h3>2. Tải file CSV lên</h3>
+    <p class="note">Chọn 1–3 file: LICH_DANG, CAM_KET, NHAN_SU (nhận diện theo tên cột). File nào không chọn thì giữ dữ liệu cũ.</p>
+    <input type="file" id="fileCsv" accept=".csv,text/csv" multiple>
+
+    <h3>3. Tải file mẫu</h3>
+    <button class="btn" data-tpl="LICH_DANG">LICH_DANG.csv</button>
+    <button class="btn" data-tpl="CAM_KET">CAM_KET.csv</button>
+    <button class="btn" data-tpl="NHAN_SU">NHAN_SU.csv</button>
+
+    <h3>4. Quản trị: tạo mã hóa cho link Sheet / đổi mật khẩu</h3>
+    <p class="note">Chạy ngay trên trình duyệt, không gửi đi đâu. Link + khóa được mã hóa bằng mật khẩu; copy kết quả gửi Claude để cập nhật lên GitHub.</p>
+    <input type="text" id="admLink" placeholder="Link Apps Script (https://script.google.com/macros/s/.../exec)">
+    <input type="text" id="admKey" placeholder="Khóa API (API_KEY trong nhật ký Apps Script)">
+    <input type="password" id="admPw" placeholder="Mật khẩu (mới hoặc hiện tại)">
+    <button class="btn" id="btnEnc">Tạo mã CFG</button>
+    <textarea id="admOut" readonly placeholder="Kết quả sẽ hiện ở đây"></textarea>
+  </div>
+</dialog>
+
+<script>
+/* ================== CẤU HÌNH (chỉ chứa dữ liệu đã mã hóa) ================== */
+const CFG = {"hash":"/zWxQGI1tTcdtCsdiIc6iVxFtQIgaOKdpHfyquK0kD4=","salt":"ehIwBpufR7LNzlNUi6D01Q==","iv":"lRM1fgXlntAfEtAG","data":"23ihaVS33z9Q5huydLEQgrb8VFCi2U8MwlUEQSJJ2Q==","iter":150000};
+const TABS = ['LICH_DANG','CAM_KET','NHAN_SU'];
+const CHANNELS = ['Facebook','TikTok','Instagram','YouTube','Zalo OA','LinkedIn','Google Business','Website','Threads'];
+const CH_SHORT = {'Facebook':'FB','TikTok':'TT','Instagram':'IG','YouTube':'YT','Zalo OA':'Zalo','LinkedIn':'LI','Google Business':'GBP','Website':'Web','Threads':'Threads'};
+const CH_COLOR = {'Facebook':'#1877f2','TikTok':'#111111','Instagram':'#d62976','YouTube':'#ff2d2d','Zalo OA':'#0aa1e8','LinkedIn':'#0a66c2','Google Business':'#34a853','Website':'#f2a516','Threads':'#8a63d2','Khác':'#999'};
+const VIDEO_CH = ['TikTok','YouTube','Instagram'];
+const HEAD = {
+  LICH_DANG:['ngay_ke_hoach','gio_ke_hoach','khach_hang','kenh','loai_bai','chu_de','nhan_su_phu_trach','trang_thai','ngay_dang_thuc_te','gio_dang_thuc_te','link_bai','luot_xem','tuong_tac','ghi_chu'],
+  CAM_KET:['khach_hang','kenh','so_bai_cam_ket_thang','thang_bat_dau','thang_ket_thuc','nhan_su_chinh'],
+  NHAN_SU:['ten','vai_tro','team_leader']
+};
+
+/* ================== TIỆN ÍCH ================== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const strip = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[đĐ]/g,'d').toLowerCase().trim();
+const num = s => { const v = String(s ?? '').replace(/[^\d]/g,''); return v ? +v : 0; };
+const pad = n => String(n).padStart(2,'0');
+const ymd = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const ym = d => d.getFullYear()+'-'+pad(d.getMonth()+1);
+const dmy = d => d ? pad(d.getDate())+'/'+pad(d.getMonth()+1) : '';
+const hm = d => d ? pad(d.getHours())+':'+pad(d.getMinutes()) : '';
+const dim = (y,m) => new Date(y,m,0).getDate(); // m: 1-12
+const pct = (a,b) => b>0 ? Math.round(a/b*100) : null;
+const fmtPct = v => v==null ? '–' : v+'%';
+const fmtNum = v => (v||0).toLocaleString('vi-VN');
+const fmtH = h => h==null ? '–' : (h>=24 ? Math.floor(h/24)+'n '+Math.round(h%24)+'g' : (Math.round(h*10)/10)+' giờ');
+const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const b64e = u => btoa(String.fromCharCode(...u));
+function toast(t){ const e=document.createElement('div'); e.className='toast'; e.textContent=t; document.body.appendChild(e); setTimeout(()=>e.remove(),2600); }
+function lsGet(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:v; }catch(e){ return d; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+
+function parseDate(s){
+  s = String(s ?? '').trim(); if(!s) return null;
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if(m) return new Date(+m[1], +m[2]-1, +m[3]);
+  m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/);
+  if(m){ let y=+m[3]; if(y<100) y+=2000; return new Date(y, +m[2]-1, +m[1]); }
+  return null;
+}
+function parseTime(s){ // -> phút trong ngày hoặc null
+  s = String(s ?? '').trim().toLowerCase(); if(!s) return null;
+  const m = s.match(/(\d{1,2})\s*[:h]\s*(\d{0,2})/) || s.match(/^(\d{1,2})$/);
+  if(!m) return null; const h=+m[1], mi=+(m[2]||0); return (h>23||mi>59)?null:h*60+mi;
+}
+function parseMonth(s){
+  s = String(s ?? '').trim(); if(!s) return '';
+  let m = s.match(/^(\d{4})[-\/](\d{1,2})$/); if(m) return m[1]+'-'+pad(m[2]);
+  m = s.match(/^(\d{1,2})[-\/](\d{4})$/); if(m) return m[2]+'-'+pad(m[1]);
+  const d = parseDate(s); return d ? ym(d) : '';
+}
+function normCh(s){
+  const t = strip(s).replace(/[^a-z]/g,'');
+  if(!t) return 'Khác';
+  if(t.includes('tiktok')) return 'TikTok';
+  if(t.includes('insta')||t==='ig') return 'Instagram';
+  if(t.includes('youtube')||t.includes('short')||t==='yt') return 'YouTube';
+  if(t.includes('zalo')) return 'Zalo OA';
+  if(t.includes('linkedin')) return 'LinkedIn';
+  if(t.includes('google')||t.includes('gbp')||t.includes('maps')||t.includes('business')) return 'Google Business';
+  if(t.includes('web')||t.includes('blog')) return 'Website';
+  if(t.includes('thread')) return 'Threads';
+  if(t.includes('face')||t==='fb'||t.includes('page')) return 'Facebook';
+  return String(s).trim();
+}
+function normSt(s){
+  const t = strip(s);
+  if(t.includes('huy')) return 'huy';
+  if(t.includes('da dang')||t==='posted'||t==='done') return 'dang';
+  if(t.includes('da duyet')) return 'duyet';
+  if(t.includes('cho')) return 'cho';
+  return '';
+}
+const ST_LABEL = {dang:'Đã đăng', duyet:'Đã duyệt', cho:'Chờ duyệt', huy:'Hủy', qh:'Quá hạn'};
+
+function parseCSV(text){
+  text = text.replace(/^﻿/,'');
+  const rows=[]; let row=[], f='', q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){ f+='"'; i++; } else q=false; } else f+=c; }
+    else if(c==='"') q=true;
+    else if(c===','){ row.push(f); f=''; }
+    else if(c==='\n'){ row.push(f); rows.push(row); row=[]; f=''; }
+    else if(c!=='\r') f+=c;
+  }
+  if(f!==''||row.length){ row.push(f); rows.push(row); }
+  if(!rows.length) return [];
+  const h = rows[0].map(x => strip(x).replace(/\s+/g,'_'));
+  return rows.slice(1).filter(r => r.some(v => String(v).trim()))
+    .map(r => Object.fromEntries(h.map((k,i) => [k, String(r[i] ?? '').trim()])));
+}
+function detectTab(objs){
+  const k = objs.length ? Object.keys(objs[0]) : [];
+  if(k.includes('so_bai_cam_ket_thang')) return 'CAM_KET';
+  if(k.includes('ngay_ke_hoach')) return 'LICH_DANG';
+  if(k.includes('vai_tro')||k.includes('team_leader')) return 'NHAN_SU';
+  return null;
+}
+function toCSV(tab, rows){
+  const h = HEAD[tab], q = v => /[",\n]/.test(String(v??'')) ? '"'+String(v).replace(/"/g,'""')+'"' : String(v??'');
+  return '﻿' + [h.join(','), ...rows.map(r => h.map(k => q(r[k])).join(','))].join('\n');
+}
+
+/* ================== MÃ HÓA ================== */
+async function sha256b64(t){ return b64e(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))); }
+async function deriveKey(pw, salt, iter, usage){
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2', salt, iterations:iter, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, [usage]);
+}
+async function decryptCfg(pw){
+  const key = await deriveKey(pw, b64d(CFG.salt), CFG.iter, 'decrypt');
+  const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:b64d(CFG.iv)}, key, b64d(CFG.data));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+async function encryptCfg(pw, obj){
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await deriveKey(pw, salt, 150000, 'encrypt');
+  const ct = new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, new TextEncoder().encode(JSON.stringify(obj))));
+  return {hash: await sha256b64(pw), salt:b64e(salt), iv:b64e(iv), data:b64e(ct), iter:150000};
+}
+
+/* ================== DỮ LIỆU MẪU (giả) ================== */
+function rng(seed){ return () => { seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function makeSample(){
+  const R = rng(20261129), pick = a => a[Math.floor(R()*a.length)];
+  const staff = [
+    {ten:'NS An', vai_tro:'Content', team_leader:'NS Giang', late:.05},
+    {ten:'NS Bình', vai_tro:'Content', team_leader:'NS Giang', late:.34},
+    {ten:'NS Chi', vai_tro:'Media', team_leader:'NS Hà', late:.12},
+    {ten:'NS Dũng', vai_tro:'Content', team_leader:'NS Giang', late:.22},
+    {ten:'NS Em', vai_tro:'Account', team_leader:'NS Hà', late:.08},
+    {ten:'NS Giang', vai_tro:'Leader Content', team_leader:'', late:.1},
+    {ten:'NS Hà', vai_tro:'Leader Media', team_leader:'', late:.16}
+  ];
+  const lateOf = Object.fromEntries(staff.map(s => [s.ten, s.late]));
+  const clients = [
+    {kh:'KH A', ns:'NS An', pace:1.0, cm:{Facebook:12, TikTok:8, Instagram:8}, perf:{TikTok:2.2, Instagram:.6}},
+    {kh:'KH B', ns:'NS Bình', pace:.72, cm:{Facebook:10, 'Zalo OA':4, YouTube:4, Website:4}, perf:{'Zalo OA':.35, YouTube:1.6}},
+    {kh:'KH C', ns:'NS Chi', pace:.95, cm:{TikTok:15, Instagram:12, Threads:8, Facebook:8}, perf:{Instagram:1.7, Threads:.4}},
+    {kh:'KH D', ns:'NS Dũng', pace:.85, cm:{Facebook:12, TikTok:10, YouTube:6, 'Zalo OA':4}, perf:{Facebook:.5, TikTok:1.5}},
+    {kh:'KH E', ns:'NS Em', pace:.6, cm:{Facebook:8, LinkedIn:6, Website:4, 'Google Business':4}, perf:{LinkedIn:1.8}},
+    {kh:'DO AGENCY', ns:'NS Giang', pace:.9, cm:{Facebook:12, TikTok:12, 'Zalo OA':8, LinkedIn:8, Website:6, 'Google Business':8, Threads:6}, perf:{TikTok:1.4, 'Google Business':1.3}}
+  ];
+  const base = {Facebook:[1200,.04], TikTok:[3500,.06], Instagram:[900,.05], YouTube:[1500,.03], 'Zalo OA':[400,.02], LinkedIn:[300,.03], 'Google Business':[250,.02], Website:[200,.01], Threads:[350,.04]};
+  const loai = {Facebook:['ảnh','video','reels','bài viết'], TikTok:['video'], Instagram:['reels','ảnh'], YouTube:['video'], 'Zalo OA':['bài viết','ảnh'], LinkedIn:['bài viết','ảnh'], 'Google Business':['ảnh','bài viết'], Website:['bài viết'], Threads:['bài viết','ảnh']};
+  const topics = ['Giới thiệu sản phẩm','Hậu trường','Mẹo hay','Feedback khách','Khuyến mãi','Xu hướng','Câu chuyện thương hiệu','Hỏi đáp','Sự kiện'];
+  const times = [[8,0],[9,30],[11,0],[14,0],[17,0],[19,30],[20,0]];
+  const now = new Date(), cur = new Date(now.getFullYear(), now.getMonth(), 1), prev = new Date(now.getFullYear(), now.getMonth()-1, 1);
+  const camket = [], lich = [];
+  const others = ['NS An','NS Bình','NS Chi','NS Dũng','NS Em','NS Hà'];
+  for(const c of clients) for(const [ch,n] of Object.entries(c.cm))
+    camket.push({khach_hang:c.kh, kenh:ch, so_bai_cam_ket_thang:n, thang_bat_dau:ym(prev), thang_ket_thuc:'', nhan_su_chinh:c.ns});
+  let id = 1000;
+  for(const mStart of [prev, cur]){
+    const y = mStart.getFullYear(), mo = mStart.getMonth()+1, D = dim(y,mo), isCur = mStart===cur;
+    for(const c of clients) for(const [ch,n] of Object.entries(c.cm)){
+      const cnt = isCur ? Math.round(n*(0.95+R()*0.15)) : Math.round(n*c.pace*(0.95+R()*0.1));
+      const mult = (c.perf[ch] ?? (0.7+R()*0.6));
+      for(let i=0;i<cnt;i++){
+        const day = Math.min(D, Math.floor((i+0.5)*D/cnt)+1), [hh,mi] = pick(times);
+        const plan = new Date(y, mo-1, day, hh, mi);
+        const ns = R()<.72 ? c.ns : pick(others);
+        const r = {ngay_ke_hoach:dmy(plan)+'/'+y, gio_ke_hoach:hm(plan), khach_hang:c.kh, kenh:ch, loai_bai:pick(loai[ch]),
+          chu_de:pick(topics), nhan_su_phu_trach:ns, trang_thai:'', ngay_dang_thuc_te:'', gio_dang_thuc_te:'', link_bai:'', luot_xem:'', tuong_tac:'', ghi_chu:''};
+        if(plan > now){ r.trang_thai = R()<.4 ? 'chờ duyệt' : 'đã duyệt'; }
+        else if(R()<.03){ r.trang_thai='hủy'; r.ghi_chu='Khách đổi lịch'; }
+        else if(isCur && R() < (1-c.pace)*0.45){ r.trang_thai = R()<.5 ? 'đã duyệt' : 'chờ duyệt'; }
+        else {
+          const recent = (now - plan) < 8*864e5, late = R() < ((lateOf[ns] ?? .1) + (recent && ns==='NS Bình' ? .4 : 0));
+          const delayH = late ? 2.5 + R()*30 : -0.5 + R()*1.8;
+          let act = new Date(plan.getTime() + delayH*3600e3); if(act > now) act = now;
+          const v = Math.round(base[ch][0]*mult*(0.5+R()));
+          Object.assign(r, {trang_thai:'đã đăng', ngay_dang_thuc_te:dmy(act)+'/'+act.getFullYear(), gio_dang_thuc_te:hm(act),
+            link_bai:'https://example.com/'+encodeURIComponent(ch)+'/'+(id++), luot_xem:v, tuong_tac:Math.round(v*base[ch][1]*mult*(0.6+R()*0.8))});
+        }
+        lich.push(r);
+      }
+    }
+  }
+  return {LICH_DANG:lich, CAM_KET:camket, NHAN_SU:staff.map(({late,...s})=>s)};
+}
+
+/* ================== XỬ LÝ ================== */
+let RAW = {LICH_DANG:[], CAM_KET:[], NHAN_SU:[]}, POSTS = [], COMMITS = [], STAFF = [], SRC = '', CONF = null, PW = '';
+const S = {month:'', from:'', to:'', kh:'', ch:'', ns:''};
+
+function build(){
+  const thr = +($('fThr').value || 2), now = new Date(), thrMs = thr*3600e3;
+  POSTS = RAW.LICH_DANG.map(o => {
+    const pd = parseDate(o.ngay_ke_hoach); if(!pd) return null;
+    const pt = parseTime(o.gio_ke_hoach), ad = parseDate(o.ngay_dang_thuc_te), at = parseTime(o.gio_dang_thuc_te);
+    let st = normSt(o.trang_thai);
+    if(st!=='huy' && ad) st = 'dang';
+    if(!st) st = 'cho';
+    // Quy ước: thiếu giờ kế hoạch = hạn cuối ngày 23:59; thiếu giờ đăng thực tế = 00:00 ngày đó
+    const plan = new Date(pd.getFullYear(), pd.getMonth(), pd.getDate(), 0, pt==null ? 23*60+59 : pt);
+    const act = st==='dang' && ad ? new Date(ad.getFullYear(), ad.getMonth(), ad.getDate(), 0, at ?? 0) : null;
+    const p = {kh:(o.khach_hang||'(chưa ghi)').trim(), ch:normCh(o.kenh), loai:o.loai_bai||'', chu_de:o.chu_de||'', ns:(o.nhan_su_phu_trach||'(chưa ghi)').trim(),
+      st, plan, act, link:o.link_bai||'', views:num(o.luot_xem), eng:num(o.tuong_tac), note:o.ghi_chu||'', hasPlanTime: pt!=null};
+    p.delayH = act ? (act - plan)/3600e3 : null;
+    p.late = act ? (act - plan) > thrMs : false;
+    p.overdue = (st==='cho'||st==='duyet') && (now - plan) > thrMs;
+    p.overdueH = p.overdue ? (now - plan)/3600e3 : null;
+    p.eff = act || plan; p.effDay = ymd(p.eff);
+    return p;
+  }).filter(Boolean);
+  COMMITS = RAW.CAM_KET.map(o => ({kh:(o.khach_hang||'').trim(), ch:normCh(o.kenh), n:num(o.so_bai_cam_ket_thang), from:parseMonth(o.thang_bat_dau), to:parseMonth(o.thang_ket_thuc), ns:o.nhan_su_chinh||''}))
+    .filter(c => c.kh && c.n>0);
+  STAFF = RAW.NHAN_SU.map(o => ({ten:(o.ten||'').trim(), vai_tro:o.vai_tro||'', tl:o.team_leader||''})).filter(s => s.ten);
+}
+
+function period(){
+  if(S.from || S.to){
+    const f = S.from ? parseDate(S.from) : new Date(2000,0,1), t = S.to ? parseDate(S.to) : new Date(2100,0,1);
+    return {f, t, label:'khoảng ngày'};
+  }
+  const [y,m] = (S.month || ym(new Date())).split('-').map(Number);
+  return {f:new Date(y,m-1,1), t:new Date(y,m-1,dim(y,m)), label:'tháng '+m+'/'+y};
+}
+// cam kết quy đổi theo số ngày trong kỳ [f..t]
+function commitIn(c, f, t){
+  if(t < f) return 0;
+  let total = 0, d = new Date(f.getFullYear(), f.getMonth(), 1);
+  while(d <= t){
+    const y=d.getFullYear(), m=d.getMonth()+1, k=y+'-'+pad(m), D=dim(y,m);
+    if((!c.from || k>=c.from) && (!c.to || k<=c.to)){
+      const s = new Date(Math.max(f, new Date(y,m-1,1))), e = new Date(Math.min(t, new Date(y,m-1,D)));
+      const days = Math.round((e - s)/864e5) + 1;
+      if(days>0) total += c.n * days / D;
+    }
+    d = new Date(y, m, 1);
+  }
+  return total;
+}
+const inRange = (p, f, t) => { const d = p.effDay; return d >= ymd(f) && d <= ymd(t); };
+const passF = (x, skip={}) => (!S.kh || skip.kh || x.kh===S.kh) && (!S.ch || skip.ch || x.ch===S.ch) && (!S.ns || skip.ns || x.ns===S.ns);
+
+function rate(c){ const r = c.exp>0 ? c.capped/c.exp : 1; return r>=.9 ? '🟢' : r>=.7 ? '🟡' : '🔴'; }
+
+// Tính bảng cam kết theo (khách, kênh)
+function commitTable(f, t){
+  const today = new Date(); today.setHours(0,0,0,0);
+  const tNow = t < today ? t : today;
+  const map = new Map();
+  const key = (kh,ch) => kh+'|'+ch;
+  for(const c of COMMITS){
+    if(!passF(c, {ns:true})) continue;
+    if(S.ns && c.ns!==S.ns) continue; // lọc nhân sự: chỉ cam kết mà người đó là nhân sự chính
+    const n = commitIn(c, f, t); if(n<=0) continue;
+    const k = key(c.kh,c.ch), o = map.get(k) || {kh:c.kh, ch:c.ch, commit:0, exp:0, posted:0};
+    o.commit += n; o.exp += f<=tNow ? commitIn(c, f, tNow) : 0; map.set(k,o);
+  }
+  for(const p of POSTS){
+    if(p.st!=='dang' || !inRange(p,f,t) || !passF(p, {ns:true})) continue;
+    const o = map.get(key(p.kh,p.ch)); if(o) o.posted++;
+  }
+  for(const o of map.values()){ o.capped = Math.min(o.posted, o.commit); o.missing = Math.max(0, Math.round(o.commit) - o.posted); }
+  return [...map.values()];
+}
+
+/* ================== GIAO DIỆN ================== */
+function fillSelect(el, items, allLabel, val){
+  el.innerHTML = '<option value="">'+allLabel+'</option>' + items.map(v => '<option'+(v===val?' selected':'')+'>'+esc(v)+'</option>').join('');
+}
+function allClients(){ return [...new Set([...COMMITS.map(c=>c.kh), ...POSTS.map(p=>p.kh)])].sort((a,b)=>a.localeCompare(b,'vi')); }
+function allStaff(){ return [...new Set([...STAFF.map(s=>s.ten), ...POSTS.map(p=>p.ns)])].sort((a,b)=>a.localeCompare(b,'vi')); }
+
+function renderFilters(){
+  const months = [...new Set([...POSTS.map(p => ym(p.plan)), ym(new Date())])].sort().reverse();
+  if(!S.month) S.month = ym(new Date());
+  $('fMonth').innerHTML = months.map(m => { const [y,mm]=m.split('-'); return '<option value="'+m+'"'+(m===S.month?' selected':'')+'>Tháng '+(+mm)+'/'+y+'</option>'; }).join('');
+  fillSelect($('fKh'), allClients(), 'Tất cả khách', S.kh);
+  const chs = [...new Set([...CHANNELS, ...POSTS.map(p=>p.ch), ...COMMITS.map(c=>c.ch)])];
+  fillSelect($('fCh'), chs, 'Tất cả kênh', S.ch);
+  fillSelect($('fNs'), allStaff(), 'Tất cả nhân sự', S.ns);
+  $('fFrom').value = S.from; $('fTo').value = S.to;
+  const chip = (lb, arr, cur, k) => '<span class="lb">'+lb+'</span><button class="chip'+(!cur?' on':'')+'" data-k="'+k+'" data-v="">Tất cả</button>'
+    + arr.map(v => '<button class="chip'+(v===cur?' on':'')+'" data-k="'+k+'" data-v="'+esc(v)+'">'+esc(v)+'</button>').join('');
+  $('chipKh').innerHTML = chip('Khách', allClients(), S.kh, 'kh');
+  $('chipNs').innerHTML = chip('Nhân sự', allStaff(), S.ns, 'ns');
+}
+
+function render(){
+  renderFilters();
+  const {f, t} = period();
+  const rows = POSTS.filter(p => inRange(p,f,t) && passF(p));
+  const posted = rows.filter(p => p.st==='dang');
+  const ontime = posted.filter(p => !p.late).length;
+  const ct = commitTable(f, t);
+  const cSum = ct.reduce((a,o)=>a+o.commit,0), cCap = ct.reduce((a,o)=>a+o.capped,0);
+  const overdue = rows.filter(p => p.overdue), pending = rows.filter(p => p.st==='cho');
+  const kp = [
+    ['Bài đã đăng', fmtNum(posted.length), rows.filter(p=>p.st!=='huy').length+' bài trong lịch kỳ này'],
+    ['% hoàn thành cam kết', fmtPct(pct(cCap,cSum)), Math.round(cCap)+' / '+Math.round(cSum)+' bài cam kết'],
+    ['Tỷ lệ đúng hạn', fmtPct(pct(ontime,posted.length)), (posted.length-ontime)+' bài trễ'],
+    ['Bài quá hạn', overdue.length, 'đã tới lịch nhưng chưa đăng'],
+    ['Chờ duyệt', pending.length, 'cần duyệt để kịp lịch']
+  ];
+  const kcolor = (i,v) => i===1||i===2 ? (v==null?'':v>=90?'var(--ok)':v>=70?'var(--warn)':'var(--bad)') : i===3 && overdue.length ? 'var(--bad)' : '';
+  $('kpis').innerHTML = kp.map((k,i) => '<div class="kpi"><div class="t">'+k[0]+'</div><div class="v" style="color:'+kcolor(i, i===1?pct(cCap,cSum):i===2?pct(ontime,posted.length):0)+'">'+k[1]+'</div><div class="s">'+k[2]+'</div></div>').join('');
+
+  renderClients(ct, rows);
+  renderStaff(rows);
+  renderChart(posted, f, t);
+  renderAlerts();
+  renderSugg();
+  renderList(rows);
+}
+
+function renderClients(ct, rows){
+  const by = new Map();
+  for(const o of ct){ const c = by.get(o.kh) || {kh:o.kh, commit:0, exp:0, posted:0, capped:0, missing:0, chs:[]}; c.commit+=o.commit; c.exp+=o.exp; c.posted+=o.posted; c.capped+=o.capped; c.missing+=o.missing; c.chs.push(o); by.set(o.kh,c); }
+  // khách có bài nhưng không có cam kết
+  for(const p of rows) if(p.st==='dang' && !by.has(p.kh)) by.set(p.kh, {kh:p.kh, commit:0, exp:0, posted:0, capped:0, missing:0, chs:[], nocm:true});
+  for(const p of rows) if(p.st==='dang'){ const c = by.get(p.kh); if(c && c.nocm) c.posted++; }
+  const list = [...by.values()].map(c => {
+    const ps = rows.filter(p => p.kh===c.kh && p.st==='dang');
+    c.ontime = pct(ps.filter(p=>!p.late).length, ps.length);
+    c.done = c.commit ? Math.round(c.capped/c.commit*100) : null;
+    c.ev = c.nocm ? '⚪' : rate(c);
+    return c;
+  }).sort((a,b) => (a.exp? a.capped/a.exp : 9) - (b.exp? b.capped/b.exp : 9));
+  if(!list.length){ $('tblKh').innerHTML = '<p class="empty">Chưa có dữ liệu trong kỳ.</p>'; return; }
+  const colr = v => v==null?'#ccc':v>=90?'var(--ok)':v>=70?'var(--warn)':'var(--bad)';
+  $('tblKh').innerHTML = '<table><thead><tr><th>Khách hàng</th><th class="n">Cam kết</th><th class="n">Đã đăng</th><th class="n">Còn thiếu</th><th class="n">% HT</th><th class="n">Đúng hạn</th><th>Đánh giá</th></tr></thead><tbody>'
+    + list.map(c => '<tr><td><b>'+esc(c.kh)+'</b> <button class="lnk" title="Copy link riêng của khách" data-copy="'+esc(c.kh)+'">🔗</button>'
+      + '<div class="pills">'+c.chs.sort((a,b)=>CHANNELS.indexOf(a.ch)-CHANNELS.indexOf(b.ch)).map(o => '<span class="pill '+(o.posted>=Math.round(o.commit)?'ok':(o.exp && o.posted/o.exp<.7?'bad':''))+'">'+esc(CH_SHORT[o.ch]||o.ch)+' '+o.posted+'/'+Math.round(o.commit)+'</span>').join('')+(c.nocm?'<span class="pill">chưa nhập cam kết</span>':'')+'</div></td>'
+      + '<td class="n">'+(c.commit?Math.round(c.commit):'–')+'</td><td class="n">'+c.posted+'</td><td class="n">'+(c.commit?c.missing:'–')+'</td>'
+      + '<td class="n">'+fmtPct(c.done)+'<div class="bar"><i style="width:'+Math.min(100,c.done||0)+'%;background:'+colr(c.exp?Math.round(c.capped/c.exp*100):c.done)+'"></i></div></td>'
+      + '<td class="n">'+fmtPct(c.ontime)+'</td><td>'+c.ev+'</td></tr>').join('')
+    + '</tbody></table><p class="note">Đánh giá so với tiến độ cần đạt tới hôm nay: 🟢 ≥90% · 🟡 70–89% · 🔴 &lt;70%. % HT tính trần theo từng kênh (kênh đăng dư không bù kênh thiếu).</p>';
+}
+
+function renderStaff(rows){
+  const names = new Set([...rows.map(p=>p.ns)]); if(!S.kh && !S.ch) STAFF.forEach(s => { if(!S.ns || s.ten===S.ns) names.add(s.ten); });
+  const tlOf = Object.fromEntries(STAFF.map(s => [s.ten, s.tl]));
+  const list = [...names].map(n => {
+    const ps = rows.filter(p => p.ns===n), posted = ps.filter(p=>p.st==='dang'), lates = posted.filter(p=>p.late);
+    return {n, tl:tlOf[n]||'', posted:posted.length, kh:new Set(ps.map(p=>p.kh)).size, ontime:pct(posted.length-lates.length, posted.length),
+      lates:lates.length, avg: lates.length ? lates.reduce((a,p)=>a+p.delayH,0)/lates.length : null, od:ps.filter(p=>p.overdue).length};
+  }).sort((a,b) => (b.posted>0)-(a.posted>0) || (b.ontime??-1)-(a.ontime??-1) || b.posted-a.posted || a.od-b.od);
+  if(!list.length){ $('tblNs').innerHTML = '<p class="empty">Chưa có dữ liệu trong kỳ.</p>'; return; }
+  const medal = i => ['🥇','🥈','🥉'][i] || '#'+(i+1);
+  $('tblNs').innerHTML = '<table><thead><tr><th>#</th><th>Nhân sự</th><th class="n">Bài</th><th class="n">Khách</th><th class="n">Đúng hạn</th><th class="n">Lần trễ</th><th class="n">Trễ TB</th><th class="n">Quá hạn</th></tr></thead><tbody>'
+    + list.map((s,i) => '<tr><td>'+(s.posted?medal(i):'–')+'</td><td><b>'+esc(s.n)+'</b>'+(s.tl?'<div class="note">TL: '+esc(s.tl)+'</div>':'')+'</td><td class="n">'+s.posted+'</td><td class="n">'+s.kh+'</td>'
+      + '<td class="n" style="color:'+(s.ontime==null?'':s.ontime>=90?'var(--ok)':s.ontime>=75?'var(--warn)':'var(--bad)')+'">'+fmtPct(s.ontime)+'</td><td class="n">'+s.lates+'</td><td class="n">'+fmtH(s.avg)+'</td><td class="n" style="color:'+(s.od?'var(--bad)':'')+'">'+s.od+'</td></tr>').join('')
+    + '</tbody></table><p class="note">Xếp hạng: tỷ lệ đúng hạn → số bài → ít quá hạn.</p>';
+}
+
+function renderChart(posted, f, t){
+  let start = new Date(f), end = new Date(t);
+  const minD = posted.length ? posted.reduce((a,p)=>p.eff<a?p.eff:a, posted[0].eff) : start, maxD = posted.length ? posted.reduce((a,p)=>p.eff>a?p.eff:a, posted[0].eff) : end;
+  if(start.getFullYear()<2001) start = new Date(minD.getFullYear(), minD.getMonth(), minD.getDate());
+  if(end.getFullYear()>2099) end = new Date(maxD.getFullYear(), maxD.getMonth(), maxD.getDate());
+  const days = []; for(let d=new Date(start); d<=end && days.length<93; d.setDate(d.getDate()+1)) days.push(ymd(d));
+  const chs = [...new Set(posted.map(p=>p.ch))].sort((a,b)=>CHANNELS.indexOf(a)-CHANNELS.indexOf(b));
+  const cnt = {}; for(const p of posted){ (cnt[p.effDay] ||= {})[p.ch] = (cnt[p.effDay][p.ch]||0)+1; }
+  const tot = d => Object.values(cnt[d]||{}).reduce((a,b)=>a+b,0);
+  const maxV = Math.max(1, ...days.map(tot)), W = 1000, H = 230, pl = 30, pb = 26, pt = 10, bw = (W-pl)/Math.max(days.length,1);
+  const step = maxV<=5?1:Math.ceil(maxV/5);
+  let svg = '<svg viewBox="0 0 '+W+' '+H+'" width="100%" style="max-height:260px">';
+  for(let v=0; v<=maxV; v+=step){ const y = H-pb-(v/maxV)*(H-pb-pt); svg += '<line x1="'+pl+'" x2="'+W+'" y1="'+y+'" y2="'+y+'" stroke="#eef1f6"/><text x="'+(pl-6)+'" y="'+(y+4)+'" font-size="11" text-anchor="end" fill="#8a94a6">'+v+'</text>'; }
+  const today = ymd(new Date());
+  days.forEach((d,i) => {
+    let y = H-pb; const x = pl + i*bw + bw*0.15, w = bw*0.7;
+    for(const ch of chs){ const v = (cnt[d]||{})[ch]||0; if(!v) continue; const h = v/maxV*(H-pb-pt); y -= h;
+      svg += '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+(CH_COLOR[ch]||'#999')+'" rx="1.5"><title>'+d.slice(8)+'/'+d.slice(5,7)+' · '+esc(ch)+': '+v+' bài</title></rect>'; }
+    if(days.length<=35 || i%3===0) svg += '<text x="'+(x+w/2)+'" y="'+(H-8)+'" font-size="10.5" text-anchor="middle" fill="'+(d===today?'#f26b21':'#8a94a6')+'" font-weight="'+(d===today?700:400)+'">'+(+d.slice(8))+'</text>';
+  });
+  svg += '</svg>';
+  $('chart').innerHTML = posted.length ? svg : '<p class="empty">Chưa có bài đã đăng trong kỳ.</p>';
+  $('legend').innerHTML = chs.map(c => '<span><i style="background:'+(CH_COLOR[c]||'#999')+'"></i>'+esc(c)+' ('+posted.filter(p=>p.ch===c).length+')</span>').join('');
+}
+
+function renderAlerts(){
+  const now = new Date(), y = now.getFullYear(), m = now.getMonth()+1, D = dim(y,m), dayN = now.getDate();
+  const f = new Date(y,m-1,1), t = new Date(y,m-1,D);
+  // 1) dự báo cuối tháng theo tốc độ hiện tại
+  const ct = commitTable(f, t), byKh = new Map();
+  for(const o of ct){ const fc = Math.round(o.posted / dayN * D); if(fc < Math.round(o.commit)) { (byKh.get(o.kh) || byKh.set(o.kh, []).get(o.kh)).push({...o, fc}); } }
+  const a1 = [...byKh.entries()].map(([kh, arr]) => {
+    const fc = arr.reduce((a,o)=>a+Math.min(o.fc,Math.round(o.commit)),0), cm = arr.reduce((a,o)=>a+Math.round(o.commit),0);
+    return {kh, txt:'<b>'+esc(kh)+'</b>: dự báo '+fc+'/'+cm+' bài — '+arr.map(o => esc(CH_SHORT[o.ch]||o.ch)+' '+o.fc+'/'+Math.round(o.commit)).join(', '), gap:cm-fc};
+  }).sort((a,b)=>b.gap-a.gap);
+  // 2) nhân sự trễ ≥3 lần trong 7 ngày qua
+  const wk = new Date(now - 7*864e5), lateBy = {};
+  for(const p of POSTS) if(p.late && p.act >= wk && passF(p)) (lateBy[p.ns] ||= []).push(p);
+  const a2 = Object.entries(lateBy).filter(([,a]) => a.length>=3).sort((a,b)=>b[1].length-a[1].length)
+    .map(([n,a]) => '<b>'+esc(n)+'</b>: trễ '+a.length+' lần, TB '+fmtH(a.reduce((s,p)=>s+p.delayH,0)/a.length));
+  // 3) bài quá hạn chưa đăng
+  const od = POSTS.filter(p => p.overdue && passF(p)).sort((a,b)=>a.plan-b.plan);
+  const a3 = od.slice(0,8).map(p => '<b>'+esc(p.kh)+'</b> · '+esc(p.ch)+' · '+esc(p.ns)+' — lịch '+dmy(p.plan)+(p.hasPlanTime?' '+hm(p.plan):'')+', quá '+fmtH(p.overdueH));
+  const box = (cls, title, items, more, emptyTxt) => '<div class="al '+cls+'"><h3>'+title+'</h3>'+(items.length?'<ul>'+items.map(i=>'<li>'+i+'</li>').join('')+'</ul>'+(more>0?'<div class="note">+ '+more+' bài khác</div>':''):'<div class="empty">'+emptyTxt+'</div>')+'</div>';
+  $('alerts').innerHTML = box('r','🔴 Khách sắp không đạt cam kết tháng '+m+' ('+a1.length+')', a1.map(a=>a.txt), 0, 'Tất cả khách đang đúng tiến độ.')
+    + box('y','🟡 Nhân sự trễ ≥3 lần / 7 ngày ('+a2.length+')', a2, 0, 'Không ai trễ từ 3 lần trở lên.')
+    + box('o','🟠 Bài quá hạn chưa đăng ('+od.length+')', a3, od.length-a3.length, 'Không có bài quá hạn.');
+}
+
+function renderSugg(){
+  const now = new Date(), from = new Date(now - 90*864e5);
+  const kh = S.kh ? [S.kh] : allClients();
+  const out = [];
+  for(const k of kh){
+    const ps = POSTS.filter(p => p.kh===k && p.st==='dang' && p.act>=from);
+    const cms = COMMITS.filter(c => c.kh===k);
+    const stats = {};
+    for(const p of ps){ const s = stats[p.ch] ||= {n:0, v:0, e:0}; s.n++; s.v+=p.views; s.e+=p.eng; }
+    const chs = Object.keys(stats); const items = [];
+    const totV = chs.reduce((a,c)=>a+stats[c].v,0), totN = chs.reduce((a,c)=>a+stats[c].n,0), avgV = totN? totV/totN : 0;
+    const totE = chs.reduce((a,c)=>a+stats[c].e,0), avgER = totV? totE/totV : 0;
+    // kênh hiệu quả nhất
+    const ranked = chs.filter(c=>stats[c].n>=3).map(c => ({c, av:stats[c].v/stats[c].n, er: stats[c].v? stats[c].e/stats[c].v : 0})).sort((a,b)=>b.av-a.av);
+    if(ranked.length && avgV && ranked[0].av >= avgV*1.25) items.push('🟢 <b>'+esc(ranked[0].c)+'</b> hiệu quả nhất: lượt xem TB '+fmtNum(Math.round(ranked[0].av))+', gấp '+(ranked[0].av/avgV).toFixed(1)+' lần mức chung → tăng tần suất.');
+    // tương tác thấp
+    const lowER = ranked.filter(r => avgER && r.er < avgER*0.5).sort((a,b)=>a.er-b.er)[0];
+    if(lowER) items.push('🟡 <b>'+esc(lowER.c)+'</b> tương tác thấp ('+(lowER.er*100).toFixed(1)+'% so với TB '+(avgER*100).toFixed(1)+'%) → đổi định dạng (video ngắn, hỏi đáp, CTA rõ).');
+    // kênh cam kết đang thiếu tháng này
+    const ct = commitTable(new Date(now.getFullYear(), now.getMonth(), 1), new Date(now.getFullYear(), now.getMonth(), dim(now.getFullYear(), now.getMonth()+1)))
+      .filter(o => o.kh===k && o.exp>0 && o.posted/o.exp < .7);
+    for(const o of ct.slice(0,2)) items.push('🔴 <b>'+esc(o.ch)+'</b> đang thiếu bài: '+o.posted+'/'+Math.round(o.commit)+' (cần ~'+Math.round(o.exp)+' tới hôm nay) → ưu tiên bù.');
+    // kênh nên mở thêm
+    const used = new Set([...chs, ...cms.map(c=>c.ch)]);
+    const vidGood = ranked.some(r => VIDEO_CH.includes(r.c) && r.av >= avgV);
+    if(vidGood && !used.has('YouTube')) items.push('➕ Mở <b>YouTube Shorts</b>: video ngắn đang hiệu quả, tái sử dụng clip TikTok/Reels gần như không tốn thêm sản xuất.');
+    else if(vidGood && !used.has('Instagram')) items.push('➕ Mở <b>Instagram Reels</b>: tái sử dụng video ngắn đang chạy tốt.');
+    if(!used.has('Google Business') && k!=='') items.push('➕ Cân nhắc <b>Google Business</b> nếu khách có điểm bán: tăng hiện diện Google Maps cho tìm kiếm địa phương.');
+    if(used.has('Facebook') && !used.has('Threads') && items.length<4) items.push('➕ <b>Threads</b>: đăng lại bài chữ của Facebook, chi phí gần như bằng 0.');
+    if(!ps.length) items.unshift('⚪ Chưa có bài đã đăng trong 90 ngày để đánh giá hiệu quả.');
+    out.push('<div class="sg"><h3>'+esc(k)+'</h3><ul>'+items.slice(0,4).map(i=>'<li>'+i+'</li>').join('')+'</ul></div>');
+  }
+  $('sugg').innerHTML = out.join('') || '<p class="empty">Chưa có dữ liệu.</p>';
+}
+
+function renderList(rows){
+  const r = [...rows].sort((a,b)=>b.plan-a.plan); $('cntList').textContent = r.length;
+  const stOf = p => p.overdue ? 'qh' : p.st;
+  $('tblList').innerHTML = '<table><thead><tr><th>Lịch</th><th>Khách</th><th>Kênh</th><th>Loại</th><th>Chủ đề</th><th>Nhân sự</th><th>Trạng thái</th><th>Đăng thực tế</th><th class="n">Lệch</th><th class="n">Xem</th><th class="n">TT</th><th>Link</th></tr></thead><tbody>'
+    + r.slice(0,300).map(p => '<tr><td>'+dmy(p.plan)+(p.hasPlanTime?' '+hm(p.plan):'')+'</td><td>'+esc(p.kh)+'</td><td>'+esc(p.ch)+'</td><td>'+esc(p.loai)+'</td><td>'+esc(p.chu_de)+'</td><td>'+esc(p.ns)+'</td>'
+      + '<td><span class="st '+stOf(p)+'">'+ST_LABEL[stOf(p)]+'</span></td><td>'+(p.act?dmy(p.act)+' '+hm(p.act):'')+'</td>'
+      + '<td class="n" style="color:'+(p.late?'var(--bad)':'')+'">'+(p.delayH==null?'':(p.delayH<0?'-':'+')+fmtH(Math.abs(p.delayH)))+'</td>'
+      + '<td class="n">'+(p.views?fmtNum(p.views):'')+'</td><td class="n">'+(p.eng?fmtNum(p.eng):'')+'</td><td>'+(/^https?:\/\//.test(p.link)?'<a href="'+esc(p.link)+'" target="_blank" rel="noopener">Mở</a>':'')+'</td></tr>').join('')
+    + '</tbody></table>' + (r.length>300?'<p class="note">Hiển thị 300 bài mới nhất.</p>':'');
+}
+
+/* ================== NẠP DỮ LIỆU ================== */
+function setData(d, src){
+  for(const k of TABS) if(d[k]) RAW[k] = d[k].map(o => Object.fromEntries(Object.entries(o).map(([a,b])=>[a, String(b??'')])));
+  SRC = src; $('srcBadge').textContent = 'Nguồn: '+src;
+  build();
+  const q = new URLSearchParams(location.search).get('kh');
+  if(q){ const hit = allClients().find(k => strip(k)===strip(q)); if(hit) S.kh = hit; }
+  render();
+}
+function sheetId(s){ const m = String(s||'').match(/\/d\/([a-zA-Z0-9_-]{20,})/); return m ? m[1] : (/^[a-zA-Z0-9_-]{20,}$/.test(s||'') ? s : null); }
+function rowsToObjs(arr){
+  if(!arr || !arr.length) return [];
+  const h = arr[0].map(x => strip(x).replace(/\s+/g,'_'));
+  return arr.slice(1).map(r => Object.fromEntries(h.map((k,i) => [k, String(r[i] ?? '').trim()])));
+}
+async function loadSheet(){
+  if(CONF && CONF.api){
+    $('srcBadge').textContent = 'Đang tải dữ liệu…';
+    try{
+      const r = await fetch(CONF.api + '?key=' + encodeURIComponent(CONF.key) + '&t=' + Date.now());
+      const j = await r.json();
+      if(j.error) throw new Error(j.error==='unauthorized' ? 'sai khóa API' : j.error);
+      const d = {}; TABS.forEach(t => d[t] = rowsToObjs(j[t]));
+      setData(d, 'Google Sheet · '+new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}));
+    }catch(e){
+      console.warn(e); toast('Không đọc được dữ liệu: '+e.message+'. Có thể tải CSV lên.');
+      $('srcBadge').textContent = 'Lỗi đọc dữ liệu'; $('dlg').showModal();
+    }
+    return;
+  }
+  const id = sheetId(CONF && CONF.sheet);
+  if(!id){ setData(makeSample(), 'Dữ liệu mẫu (giả)'); return; }
+  $('srcBadge').textContent = 'Đang tải Sheet…';
+  try{
+    const res = await Promise.all(TABS.map(tab => fetch('https://docs.google.com/spreadsheets/d/'+id+'/gviz/tq?tqx=out:csv&sheet='+encodeURIComponent(tab), {cache:'no-store'})
+      .then(r => { if(!r.ok) throw new Error(tab+': HTTP '+r.status); return r.text(); })));
+    const d = {}; TABS.forEach((t,i) => d[t] = parseCSV(res[i]));
+    if(!d.LICH_DANG.length || !('ngay_ke_hoach' in d.LICH_DANG[0])) throw new Error('Không đọc được tab LICH_DANG (kiểm tra quyền xem Sheet và tên tab)');
+    setData(d, 'Google Sheet · '+new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}));
+  }catch(e){
+    console.warn(e); toast('Không đọc được Sheet: '+e.message+'. Có thể tải CSV lên.');
+    $('srcBadge').textContent = 'Lỗi đọc Sheet'; $('dlg').showModal();
+  }
+}
+
+/* ================== SỰ KIỆN ================== */
+$('lgForm').addEventListener('submit', async e => {
+  e.preventDefault(); const pw = $('pw').value; $('lgErr').textContent = ''; $('lgBtn').disabled = true;
+  try{
+    if(!crypto.subtle) throw new Error('Trình duyệt cần mở trang qua https.');
+    if(await sha256b64(pw) !== CFG.hash){ $('lgErr').textContent = 'Sai mật khẩu.'; return; }
+    CONF = await decryptCfg(pw); PW = pw; $('pw').value = '';
+    $('login').classList.add('hidden'); $('app').classList.remove('hidden');
+    $('fThr').value = lsGet('ccc_thr','2');
+    if(CONF.mode==='demo'){ setData(makeSample(), 'Dữ liệu mẫu (giả)'); $('sheetNote').textContent = 'Bản mẫu: chưa gắn Google Sheet thật. Gắn ở mục 4.'; }
+    else await loadSheet();
+  }catch(err){ $('lgErr').textContent = 'Không mở được: '+err.message; }
+  finally{ $('lgBtn').disabled = false; }
+});
+$('btnOut').onclick = () => { CONF=null; PW=''; RAW={LICH_DANG:[],CAM_KET:[],NHAN_SU:[]}; $('app').classList.add('hidden'); $('login').classList.remove('hidden'); };
+$('btnData').onclick = () => $('dlg').showModal();
+$('dlgClose').onclick = () => $('dlg').close();
+$('btnReload').onclick = async () => { $('dlg').close(); if(CONF && (CONF.sheet||CONF.api)) await loadSheet(); else toast('Chưa gắn link Sheet (đang ở chế độ mẫu).'); };
+$('btnSample').onclick = () => { setData(makeSample(), 'Dữ liệu mẫu (giả)'); $('dlg').close(); };
+$('fileCsv').onchange = async e => {
+  const d = {}, names = [];
+  for(const file of e.target.files){ const objs = parseCSV(await file.text()), tab = detectTab(objs); if(tab){ d[tab] = objs; names.push(tab+' ('+objs.length+')'); } }
+  if(!names.length){ toast('Không nhận ra file. Cần đúng tên cột như file mẫu.'); return; }
+  setData(d, 'CSV: '+names.join(', ')); $('dlg').close(); e.target.value='';
+};
+document.querySelectorAll('[data-tpl]').forEach(b => b.onclick = () => {
+  const tab = b.dataset.tpl, s = makeSample(), rows = tab==='LICH_DANG' ? s.LICH_DANG.slice(0,12) : s[tab];
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([toCSV(tab, rows)], {type:'text/csv;charset=utf-8'}));
+  a.download = tab+'.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+});
+$('btnEnc').onclick = async () => {
+  const link = $('admLink').value.trim(), pw = $('admPw').value;
+  if(!pw || pw.length<8){ toast('Mật khẩu tối thiểu 8 ký tự.'); return; }
+  const key = $('admKey').value.trim();
+  let obj;
+  if(/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(link)){ if(key.length<20){ toast('Thiếu khóa API.'); return; } obj = {api:link, key}; }
+  else if(sheetId(link)) obj = {sheet:sheetId(link)};
+  else if(!link) obj = {mode:'demo'};
+  else { toast('Link không đúng dạng .../exec'); return; }
+  const out = await encryptCfg(pw, obj);
+  $('admOut').value = 'const CFG = ' + JSON.stringify(out) + ';';
+  $('admPw').value = ''; $('admKey').value = ''; toast('Đã tạo. Copy dòng này thay cho dòng CFG trong index.html.');
+};
+$('fMonth').onchange = e => { S.month = e.target.value; S.from = S.to = ''; render(); };
+$('fFrom').onchange = e => { S.from = e.target.value; render(); };
+$('fTo').onchange = e => { S.to = e.target.value; render(); };
+$('fKh').onchange = e => { S.kh = e.target.value; render(); };
+$('fCh').onchange = e => { S.ch = e.target.value; render(); };
+$('fNs').onchange = e => { S.ns = e.target.value; render(); };
+$('fThr').onchange = e => { lsSet('ccc_thr', e.target.value || '2'); build(); render(); };
+$('btnReset').onclick = () => { Object.assign(S, {month:ym(new Date()), from:'', to:'', kh:'', ch:'', ns:''}); render(); };
+document.addEventListener('click', e => {
+  const c = e.target.closest('.chip'); if(c){ S[c.dataset.k] = c.dataset.v; render(); return; }
+  const cp = e.target.closest('[data-copy]');
+  if(cp){ const u = location.origin + location.pathname + '?kh=' + encodeURIComponent(cp.dataset.copy);
+    (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(()=>toast('Đã copy link: '+u)).catch(()=>prompt('Copy link:', u)); }
+});
+</script>
+</body>
+</html>

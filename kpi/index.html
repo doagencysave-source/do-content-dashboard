@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>KPI Truyền thông khách hàng · Do Agency</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f5f6fa;--card:#fff;--ink:#1d2333;--mut:#6b7280;--line:#e5e7eb;--pri:#1f3a8a;--acc:#f97316}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+header{background:var(--pri);color:#fff;padding:14px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:18px;margin:0}header .s{font-size:12px;opacity:.85}
+.wrap{padding:16px 24px;max-width:1440px;margin:auto}
+.filters{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;position:sticky;top:0;z-index:5;box-shadow:0 2px 6px rgba(0,0,0,.04)}
+.filters label{font-size:11px;color:var(--mut);display:block;margin-bottom:3px;text-transform:uppercase;letter-spacing:.03em}
+select,input{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg button{flex:1;border:0;background:#fff;padding:8px;cursor:pointer;font:inherit}.seg button.on{background:var(--pri);color:#fff}
+.reset{align-self:end;padding:8px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;font:inherit}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:14px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}.kpi .v{font-size:28px;font-weight:700;margin-top:4px}.kpi .s{font-size:12px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}.card h3{margin:0 0 2px;font-size:15px}.card .sub{color:var(--mut);font-size:12px;margin-bottom:10px}
+.c6{grid-column:span 6}.c4{grid-column:span 4}.c8{grid-column:span 8}.c12{grid-column:span 12}
+@media(max-width:1000px){.c6,.c4,.c8{grid-column:span 12}.wrap{padding:12px}}
+.chart{position:relative;height:270px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--mut);font-weight:600;font-size:12px;background:#fafafa;position:sticky;top:0}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.g{background:#dcfce7;color:#166534}.y{background:#fef3c7;color:#92400e}.r{background:#fee2e2;color:#991b1b}.n{background:#f3f4f6;color:#6b7280}.b{background:#dbeafe;color:#1e40af}
+.scroll{max-height:420px;overflow:auto}
+a{color:var(--pri)}.note{font-size:12px;color:var(--mut);margin-top:10px;line-height:1.5}
+.hm td{text-align:center}.hm td:first-child{text-align:left;font-weight:600}
+#lock{position:fixed;inset:0;background:var(--pri);display:flex;align-items:center;justify-content:center;z-index:99}
+#lock form{background:#fff;border-radius:14px;padding:28px;width:min(360px,92vw);box-shadow:0 10px 40px rgba(0,0,0,.25)}
+#lock h2{margin:0 0 4px;font-size:18px}#lock p{margin:0 0 16px;color:var(--mut);font-size:13px}
+#lock button{width:100%;margin-top:10px;padding:10px;border:0;border-radius:8px;background:var(--acc);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+#lock .e{color:#b91c1c;font-size:12.5px;margin-top:8px;min-height:16px}
+</style>
+</head>
+<body>
+<div id="lock"><form id="lockF"><h2>KPI Truyền thông khách hàng</h2><p>Do Agency · Nội bộ, cần mật khẩu</p>
+<input type="password" id="lockPw" placeholder="Mật khẩu" autocomplete="current-password" autofocus>
+<button type="submit" id="lockB">Mở báo cáo</button><div class="e" id="lockE"></div></form></div>
+<header><div><h1>KPI Truyền thông khách hàng · Do Agency</h1><div class="s" id="meta"></div></div><div class="s">Ưu tiên nền tảng: Facebook → TikTok → Google Maps → Website → Instagram</div></header>
+<div class="wrap">
+<div class="filters">
+ <div><label>Xem theo</label><div class="seg"><button data-p="thang" class="on">Tháng</button><button data-p="tuan">Tuần</button></div></div>
+ <div><label>Kỳ</label><select id="fKy"></select></div>
+ <div><label>Khách hàng</label><select id="fKhach"></select></div>
+ <div><label>Nền tảng</label><select id="fNT"></select></div>
+ <div><label>Hạng mục</label><select id="fHM"></select></div>
+ <div><label>Nhân sự</label><select id="fNS"></select></div>
+ <div><label>Trạng thái</label><select id="fST"></select></div>
+ <div><label>Tìm kiếm</label><input id="fQ" placeholder="Khách, hạng mục, nhân sự..."></div>
+ <button class="reset" id="rs">Xóa bộ lọc</button>
+</div>
+<div class="kpis" id="kpis"></div>
+<div class="grid">
+ <div class="card c8"><h3>Tiến độ theo khách hàng</h3><div class="sub">Số đầu việc theo trạng thái trong kỳ</div><div class="chart"><canvas id="chKhach"></canvas></div></div>
+ <div class="card c4"><h3>Cơ cấu hạng mục</h3><div class="sub">Tỷ trọng đầu việc</div><div class="chart"><canvas id="chHM"></canvas></div></div>
+ <div class="card c6"><h3>Theo nền tảng</h3><div class="sub">Đã đăng và chưa xong, xếp theo mức ưu tiên</div><div class="chart"><canvas id="chNT"></canvas></div></div>
+ <div class="card c6"><h3>Theo tuần</h3><div class="sub">Số đầu việc có ghi ngày, theo tuần trong tháng</div><div class="chart"><canvas id="chTuan"></canvas></div></div>
+ <div class="card c6"><h3>Nhân sự phụ trách</h3><div class="sub">Theo cột PIC trong file MKT. "Chưa ghi PIC" = file không ghi người phụ trách</div><div class="chart"><canvas id="chNS"></canvas></div></div>
+ <div class="card c6"><h3>Hiệu quả TikTok</h3><div class="sub">Lượt xem các video gần nhất trên kênh (số công khai)</div><div class="chart"><canvas id="chTT"></canvas></div></div>
+ <div class="card c12"><h3>Khách hàng × nền tảng</h3><div class="sub">Tỷ lệ đã đăng trong kỳ, người theo dõi, tình trạng link kênh</div><div class="scroll"><table class="hm" id="hm"></table></div></div>
+ <div class="card c12"><h3>Đề xuất tối ưu</h3><div class="sub">Xếp theo mức tác động. Đức duyệt xong mới gửi nhân sự</div><div class="scroll"><table id="dx"></table></div></div>
+ <div class="card c12"><h3>Chi tiết đầu việc</h3><div class="sub">Lọc theo mọi tiêu chí phía trên</div><div class="scroll"><table id="ct"></table></div>
+ <div class="note" id="src"></div></div>
+</div>
+</div>
+<script>
+const NT=["Facebook","TikTok","Google Maps","Website","Instagram"];
+const STC={"Đã đăng":"#16a34a","Đang làm":"#f59e0b","Chờ duyệt":"#0ea5e9","Kịch bản đã duyệt":"#6366f1","Cần sửa":"#dc2626","Chưa làm":"#9ca3af"};
+const PAL=["#1f3a8a","#f97316","#0ea5e9","#16a34a","#a855f7","#eab308","#ef4444","#14b8a6","#64748b","#ec4899"];
+let D,period="thang";const $=id=>document.getElementById(id);
+const uniq=a=>[...new Set(a)];const opts=(el,arr,all)=>{const v=el.value;el.innerHTML=(all?`<option value="">${all}</option>`:"")+arr.map(x=>`<option>${x}</option>`).join("");if(arr.includes(v))el.value=v};
+const LOCK={"salt":"mlH7APKTsdhs+DBWyIrY0A==","iv":"MauV+nPUcvv3CTnc","iter":200000,"key":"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"};
+const b64d=s=>Uint8Array.from(atob(s),ch=>ch.charCodeAt(0));
+async function openData(pw){
+ const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+ const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64d(LOCK.salt),iterations:LOCK.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+ let pk;try{pk=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(LOCK.iv)},k,b64d(LOCK.key))}catch(e){throw new Error('Sai mật khẩu.')}
+ const priv=await crypto.subtle.importKey('pkcs8',pk,{name:'RSA-OAEP',hash:'SHA-256'},false,['decrypt']);
+ const E=await (await fetch('data.enc.json?'+Date.now(),{cache:'no-store'})).json();
+ const raw=await crypto.subtle.decrypt({name:'RSA-OAEP'},priv,b64d(E.k));
+ const dk=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+ return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(E.iv)},dk,b64d(E.d))));
+}
+$("lockF").onsubmit=async e=>{e.preventDefault();$("lockE").textContent="";$("lockB").disabled=true;
+ try{if(!crypto.subtle)throw new Error('Cần mở trang qua https.');D=await openData($("lockPw").value);$("lockPw").value="";$("lock").remove();init()}
+ catch(err){$("lockE").textContent=err.message}finally{const b=$("lockB");if(b)b.disabled=false}};
+function init(){
+ $("meta").textContent="Cập nhật: "+D.cap_nhat+" · Tự cập nhật 2 ngày/lần";
+ $("src").textContent="Nguồn: "+D.nguon+". Số liệu tương tác Facebook (reach, cảm xúc) chưa lấy được từ trang công khai, sẽ bổ sung khi kết nối Meta Business Suite.";
+ fillKy();opts($("fKhach"),D.clients.map(c=>c.khach),"Tất cả khách");opts($("fNT"),NT,"Tất cả nền tảng");
+ opts($("fNS"),uniq(D.items.map(i=>i.nhan_su)).sort(),"Tất cả nhân sự");opts($("fST"),Object.keys(STC),"Tất cả trạng thái");fillHM();
+ document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".seg button").forEach(x=>x.classList.remove("on"));b.classList.add("on");period=b.dataset.p;fillKy();render()});
+ ["fKy","fKhach","fNS","fHM","fST"].forEach(i=>$(i).onchange=render);$("fNT").onchange=()=>{fillHM();render()};$("fQ").oninput=render;
+ $("rs").onclick=()=>{["fKhach","fNT","fNS","fST","fQ"].forEach(i=>$(i).value="");fillHM();fillKy();render()};
+ render()}
+function fillKy(){const a=period==="thang"?uniq(D.items.map(i=>i.thang)):uniq(D.items.map(i=>i.tuan)).sort();opts($("fKy"),a,period==="tuan"?"Tất cả tuần":null)}
+function fillHM(){const p=$("fNT").value;opts($("fHM"),uniq(D.items.filter(i=>!p||i.nen_tang===p).map(i=>i.hang_muc)).sort(),"Tất cả hạng mục")}
+function F(){const ky=$("fKy").value,k=$("fKhach").value,p=$("fNT").value,h=$("fHM").value,n=$("fNS").value,s=$("fST").value,q=$("fQ").value.toLowerCase();
+ return D.items.filter(i=>(!ky||(period==="thang"?i.thang:i.tuan)===ky)&&(!k||i.khach===k)&&(!p||i.nen_tang===p)&&(!h||i.hang_muc===h)&&(!n||i.nhan_su===n)&&(!s||i.trang_thai===s)&&(!q||(i.khach+i.hang_muc+i.nhan_su+i.nen_tang+i.trang_thai).toLowerCase().includes(q)))}
+Chart.defaults.font.family="Inter,system-ui,sans-serif";Chart.defaults.color="#6b7280";
+let ch={};const mk=(id,c)=>{ch[id]&&ch[id].destroy();ch[id]=new Chart($(id),c)};
+const stacked=(labels,rows,key)=>Object.keys(STC).filter(s=>rows.some(r=>r.trang_thai===s)).map(s=>({label:s,data:labels.map(l=>rows.filter(r=>r[key]===l&&r.trang_thai===s).length),backgroundColor:STC[s],borderRadius:4}));
+const pct=a=>a.length?Math.round(a.filter(i=>i.trang_thai==="Đã đăng").length/a.length*100):null;
+const cls=v=>v===null?"n":v>=80?"g":v>=50?"y":"r";
+function render(){
+ const d=F();const k=$("fKhach").value;const cl=D.clients.filter(c=>!k||c.khach===k);
+ const thieu=cl.reduce((s,c)=>s+Object.values(c.kenh).filter(x=>!x.link).length,0);
+ const noplan=cl.filter(c=>!D.items.some(i=>i.khach===c.khach)).length;
+ $("kpis").innerHTML=[["Tổng đầu việc",d.length,"Trong kỳ và bộ lọc đang chọn"],["Tỷ lệ đã đăng",(pct(d)??0)+"%",d.filter(i=>i.trang_thai==="Đã đăng").length+" đầu việc đã đăng"],["Quá ngày chưa xong",d.filter(i=>i.qua_han).length,"Có ngày đăng < 30/11 nhưng chưa Done"],["Khách chưa có lịch đăng",noplan,"Không có lịch tháng này trong file MKT"],["Kênh thiếu link",thieu,"Chưa khai báo trong Brief"]]
+  .map(([t,v,s])=>`<div class="kpi"><div class="s">${t}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
+ const opt={maintainAspectRatio:false,plugins:{legend:{position:"top",align:"end",labels:{boxWidth:10}}},scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,beginAtZero:true,grid:{color:"#eef0f4"},ticks:{precision:0}}}};
+ const ks=cl.map(c=>c.khach);mk("chKhach",{type:"bar",data:{labels:ks,datasets:stacked(ks,d,"khach")},options:{...opt,indexAxis:"y",scales:{x:{stacked:true,grid:{color:"#eef0f4"},ticks:{precision:0}},y:{stacked:true,grid:{display:false}}}}});
+ const nts=NT.filter(p=>d.some(r=>r.nen_tang===p));mk("chNT",{type:"bar",data:{labels:nts,datasets:stacked(nts,d,"nen_tang")},options:opt});
+ const ws=uniq(d.map(r=>r.tuan)).filter(w=>w!=="Không ghi ngày").sort();mk("chTuan",{type:"bar",data:{labels:ws.map(w=>w.split(" ")[0]),datasets:stacked(ws,d,"tuan")},options:opt});
+ const ns=uniq(d.map(r=>r.nhan_su));mk("chNS",{type:"bar",data:{labels:ns,datasets:stacked(ns,d,"nhan_su")},options:opt});
+ const hm=uniq(d.map(r=>r.hang_muc)).map(h=>[h,d.filter(r=>r.hang_muc===h).length]).sort((a,b)=>b[1]-a[1]);
+ mk("chHM",{type:"doughnut",data:{labels:hm.map(x=>x[0]),datasets:[{data:hm.map(x=>x[1]),backgroundColor:PAL,borderWidth:2,borderColor:"#fff"}]},options:{maintainAspectRatio:false,cutout:"62%",plugins:{legend:{position:"right",labels:{boxWidth:10,font:{size:11}}}}}});
+ const tt=cl.filter(c=>c.kenh.TikTok&&c.kenh.TikTok.views);
+ mk("chTT",{type:"bar",data:{labels:tt.map(c=>c.khach+" ("+c.kenh.TikTok.followers+" follow)"),datasets:[{label:"View trung bình",data:tt.map(c=>Math.round(c.kenh.TikTok.views.reduce((a,b)=>a+b,0)/c.kenh.TikTok.views.length)),backgroundColor:"#1f3a8a",borderRadius:6},{label:"View cao nhất",data:tt.map(c=>Math.max(...c.kenh.TikTok.views)),backgroundColor:"#f97316",borderRadius:6}]},options:{maintainAspectRatio:false,plugins:{legend:{position:"top",align:"end",labels:{boxWidth:10}}},scales:{x:{grid:{display:false}},y:{beginAtZero:true,grid:{color:"#eef0f4"}}}}});
+ $("hm").innerHTML=`<tr><th>Khách hàng</th>${NT.map(p=>`<th style="text-align:center">${p}</th>`).join("")}<th style="text-align:center">Tổng</th></tr>`+cl.map(c=>{
+  const cells=NT.map(p=>{const kn=c.kenh[p];if(!kn)return`<td><span class="pill n">Không dùng</span></td>`;const a=d.filter(r=>r.khach===c.khach&&r.nen_tang===p);const v=pct(a);
+   const link=kn.link?`<a href="${kn.link}" target="_blank" rel="noopener">Mở kênh</a>`:`<span class="pill r">Thiếu link</span>`;
+   return`<td>${a.length?`<span class="pill ${cls(v)}">${v}% · ${a.length} việc</span>`:`<span class="pill n">Chưa có lịch</span>`}<div style="font-size:11px;margin-top:4px;color:#6b7280">${kn.followers?kn.followers+" follow · ":""}${link}</div>${kn.ghi_chu?`<div style="font-size:11px;color:#991b1b">${kn.ghi_chu}</div>`:""}</td>`}).join("");
+  const t=d.filter(r=>r.khach===c.khach);const tv=pct(t);
+  return`<tr><td>${c.khach}<div style="font-size:11px;color:#6b7280;font-weight:400">${c.nhom_lark}</div></td>${cells}<td>${t.length?`<span class="pill ${cls(tv)}">${tv}%</span>`:`<span class="pill n">–</span>`}</td></tr>`}).join("");
+ const p=$("fNT").value,n=$("fNS").value;const dx=D.de_xuat.filter(x=>(!k||x.khach===k)&&(!p||x.nen_tang===p)&&(!n||x.giao===n));const mc={"Cao":"r","Vừa":"y","Thấp":"g"};
+ $("dx").innerHTML=`<tr><th>Mức</th><th>Khách</th><th>Nền tảng</th><th>Vấn đề (có bằng chứng)</th><th>Đề xuất</th><th>Giao cho</th><th>Trạng thái</th></tr>`+(dx.length?dx.map(x=>`<tr><td><span class="pill ${mc[x.muc]}">${x.muc}</span></td><td>${x.khach}</td><td>${x.nen_tang}</td><td>${x.van_de}</td><td>${x.de_xuat}</td><td>${x.giao}</td><td><span class="pill n">Chờ Đức duyệt</span></td></tr>`).join(""):`<tr><td colspan="7">Không có đề xuất phù hợp bộ lọc</td></tr>`);
+ $("ct").innerHTML=`<tr><th>Ngày</th><th>Tuần</th><th>Khách</th><th>Nền tảng</th><th>Hạng mục</th><th>Nhân sự</th><th>Trạng thái</th></tr>`+d.slice().sort((a,b)=>NT.indexOf(a.nen_tang)-NT.indexOf(b.nen_tang)||a.khach.localeCompare(b.khach)||a.ngay.localeCompare(b.ngay)).map(r=>`<tr><td>${r.ngay||"–"}</td><td>${r.tuan.split(" ")[0]}</td><td>${r.khach}</td><td>${r.nen_tang}</td><td>${r.hang_muc}</td><td>${r.nhan_su}</td><td><span class="pill" style="background:${STC[r.trang_thai]}22;color:${STC[r.trang_thai]}">${r.trang_thai}</span>${r.qua_han?' <span class="pill r">Quá ngày</span>':""}</td></tr>`).join("");
+}
+</script>
+</body>
+</html>
