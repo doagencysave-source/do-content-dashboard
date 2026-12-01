@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Do Agency Command Center</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#1b2333;--mut:#667085;--line:#e4e7ec;--pri:#1f3a8a;--pri2:#14284b;--acc:#f97316;--g:#16a34a;--y:#d97706;--r:#dc2626}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+button,select,input{font:inherit}
+#lock{position:fixed;inset:0;background:linear-gradient(135deg,var(--pri2),var(--pri));display:flex;align-items:center;justify-content:center;z-index:99}
+#lock form{background:#fff;border-radius:16px;padding:30px;width:min(380px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+#lock h1{margin:0 0 4px;font-size:20px}#lock p{margin:0 0 18px;color:var(--mut);font-size:13px}
+#lock input{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px}
+#lock button{width:100%;margin-top:12px;padding:11px;border:0;border-radius:10px;background:var(--acc);color:#fff;font-weight:600;cursor:pointer}
+#lock .e{color:var(--r);font-size:12.5px;margin-top:8px;min-height:16px}
+header{background:var(--pri2);color:#fff;padding:12px 22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:sticky;top:0;z-index:20}
+header h1{font-size:17px;margin:0}header .s{font-size:12px;opacity:.8}header .sp{flex:1}
+header button{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:8px;padding:6px 12px;cursor:pointer}
+nav{display:flex;gap:4px;padding:0 22px;background:var(--pri);overflow-x:auto;position:sticky;top:50px;z-index:19}
+nav button{background:none;border:0;color:#c9d3f0;padding:11px 14px;cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent}
+nav button.on{color:#fff;border-bottom-color:var(--acc);font-weight:600}
+main{padding:16px 22px;max-width:1440px;margin:auto}
+.sec{display:none}.sec.on{display:block}
+.filters{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.filters label{font-size:11px;color:var(--mut);display:block;margin-bottom:3px;text-transform:uppercase;letter-spacing:.03em}
+.filters select,.filters input{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;border-top:3px solid var(--pri)}
+.kpi .l{font-size:12px;color:var(--mut)}.kpi .v{font-size:28px;font-weight:700;margin-top:2px}.kpi .s{font-size:12px;color:var(--mut)}
+.kpi.w{border-top-color:var(--acc)}.kpi.r{border-top-color:var(--r)}.kpi.g{border-top-color:var(--g)}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.card h3{margin:0 0 2px;font-size:15px}.card .sub{color:var(--mut);font-size:12px;margin-bottom:10px}
+.c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:span 12}
+@media(max-width:1000px){.c3,.c4,.c5,.c6,.c7,.c8{grid-column:span 12}main{padding:12px}}
+.chart{position:relative;height:270px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:600;font-size:12px;background:#fafbfc;position:sticky;top:0}
+.scroll{max-height:440px;overflow:auto}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.p-cao,.p-hot,.p-r{background:#fee2e2;color:#991b1b}.p-vua,.p-warm,.p-y{background:#fef3c7;color:#92400e}.p-g,.p-won{background:#dcfce7;color:#166534}
+.p-n,.p-cold,.p-thap{background:#f2f4f7;color:#475467}.p-rescue,.p-missed{background:#ffe4d5;color:#9a3412}.p-b,.p-tb{background:#dbeafe;color:#1e40af}
+.alert{display:flex;gap:10px;padding:10px 12px;border-radius:10px;margin-bottom:8px;font-size:13.5px;line-height:1.45}
+.alert.cao{background:#fef2f2;border:1px solid #fecaca}.alert.vua{background:#fffbeb;border:1px solid #fde68a}
+.kan{display:grid;grid-template-columns:repeat(6,minmax(200px,1fr));gap:10px;overflow-x:auto}
+.col{background:#eef1f7;border-radius:12px;padding:8px;min-height:120px}.col h4{margin:4px 6px 8px;font-size:13px;display:flex;justify-content:space-between}
+.dc{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px;margin-bottom:8px;font-size:12.5px}
+.dc b{display:block;font-size:13px;margin-bottom:3px}.dc .m{color:var(--mut);margin-top:4px}
+.note{font-size:12px;color:var(--mut);line-height:1.55;margin-top:8px}
+.guide h4{margin:14px 0 6px}.guide li{margin-bottom:5px;line-height:1.5}
+a{color:var(--pri)}.mut{color:var(--mut)}.right{text-align:right}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div id="lock"><form id="lockF"><h1>Do Agency Command Center</h1><p>Sales · Giao việc · Truyền thông · Quảng cáo · Tìm khách</p>
+<input type="password" id="pw" placeholder="Mật khẩu" autocomplete="current-password" autofocus>
+<button id="lockB">Đăng nhập</button><div class="e" id="lockE"></div></form></div>
+
+<header><div><h1>Do Agency Command Center</h1><div class="s" id="meta"></div></div><div class="sp"></div><span class="s" id="who"></span><button id="out">Đăng xuất</button></header>
+<nav id="nav">
+ <button data-s="tq" class="on">Tổng quan</button><button data-s="crm">Sales & CRM</button><button data-s="pipe">Khách đang chăm</button>
+ <button data-s="viec">Giao việc</button><button data-s="tt" data-own="1">Truyền thông</button><button data-s="qc" data-own="1">Quảng cáo</button>
+ <button data-s="tim">Tìm khách mới</button><button data-s="hd">Hướng dẫn</button>
+</nav>
+<main>
+<!-- TỔNG QUAN -->
+<section class="sec on" id="s-tq">
+ <div class="kpis" id="tqK"></div>
+ <div class="grid">
+  <div class="card c7"><h3>Cảnh báo cần xử lý</h3><div class="sub">Tự tính từ dữ liệu, xếp theo mức độ</div><div id="tqA"></div></div>
+  <div class="card c5"><h3>Phễu khách đang chăm</h3><div class="sub">Hub (khách hiện tại) theo giai đoạn</div><div class="chart"><canvas id="chTqF"></canvas></div></div>
+  <div class="card c12"><h3>5 việc nên làm trước hôm nay</h3><div class="sub">Khách nóng chờ lâu nhất + việc ưu tiên cao quá hạn</div><div id="tqTop"></div></div>
+ </div>
+</section>
+
+<!-- CRM -->
+<section class="sec" id="s-crm">
+ <div class="filters">
+  <div><label>Từ tháng</label><select id="cF"></select></div><div><label>Đến tháng</label><select id="cT"></select></div>
+  <div><label>Sale</label><select id="cS"></select></div><div><label>Nguồn</label><select id="cN"></select></div>
+  <div><label>Giai đoạn phễu</label><select id="cP"></select></div><div><label>Dịch vụ</label><select id="cD"></select></div>
+  <div><label>Tìm</label><input id="cQ" placeholder="Tên khách..."></div>
+ </div>
+ <div class="kpis" id="crmK"></div>
+ <div class="grid">
+  <div class="card c8"><h3>Lead theo tháng</h3><div class="sub">Chia theo giai đoạn phễu (Lark)</div><div class="chart"><canvas id="chM"></canvas></div></div>
+  <div class="card c4"><h3>Nguồn lead</h3><div class="sub">Kênh khách đến</div><div class="chart"><canvas id="chN"></canvas></div></div>
+  <div class="card c6"><h3>KPI từng sale</h3><div class="sub">Theo bộ lọc. Tỷ lệ chốt = Chốt / tổng lead</div><div class="scroll"><table id="tS"></table></div></div>
+  <div class="card c6"><h3>Dịch vụ khách hỏi</h3><div class="sub">Một lead có thể hỏi nhiều dịch vụ</div><div class="chart"><canvas id="chD"></canvas></div></div>
+  <div class="card c12"><h3>Danh sách lead</h3><div class="sub">Không hiện SĐT, email. Lead trước 2026 ẩn tên</div><div class="scroll"><table id="tL"></table></div>
+  <div class="note" id="crmNote"></div></div>
+ </div>
+</section>
+
+<!-- PIPELINE -->
+<section class="sec" id="s-pipe">
+ <div class="filters"><div><label>Sale</label><select id="pS"></select></div><div><label>Độ nóng</label><select id="pH"></select></div><div><label>Kênh</label><select id="pK"></select></div><div><label>Tìm</label><input id="pQ" placeholder="Tên khách..."></div></div>
+ <div class="kan" id="kan"></div>
+ <div class="note">Nguồn: Hub deals (agent tự cập nhật từ Gmail, Zalo). "Trễ" = số ngày từ tin cuối. Thẻ đỏ = khách nóng chờ hơn 3 ngày.</div>
+</section>
+
+<!-- VIỆC -->
+<section class="sec" id="s-viec">
+ <div class="filters"><div><label>Người</label><select id="vN"></select></div><div><label>Bộ phận</label><select id="vB"></select></div><div><label>Trạng thái</label><select id="vT"></select></div><div><label>Ưu tiên</label><select id="vU"></select></div><div><label>Tìm</label><input id="vQ" placeholder="Tên việc, khách..."></div></div>
+ <div class="kpis" id="vK"></div>
+ <div class="grid">
+  <div class="card c5"><h3>Việc mở theo bộ phận</h3><div class="sub">Quá hạn / còn hạn</div><div class="chart"><canvas id="chV"></canvas></div></div>
+  <div class="card c7"><h3>Việc quá hạn lâu nhất</h3><div class="sub">Nên đóng hoặc giao lại</div><div class="scroll" style="max-height:270px"><table id="tVo"></table></div></div>
+  <div class="card c12"><h3>Danh sách việc</h3><div class="sub">Hub Đỗ Nhật Đức (tasks). Bảng việc Lark: xem ghi chú</div><div class="scroll"><table id="tV"></table></div>
+  <div class="note">Bảng "Quản lý công việc" trên Lark (2.849 việc) có việc mới nhất 01/2026, bảng "📋 VIỆC HẰNG NGÀY" mới có 1 việc → team chưa giao/báo cáo việc trên Lark. Khi team dùng lại, trang tự lấy thêm từ Lark.</div></div>
+ </div>
+</section>
+
+<!-- TRUYỀN THÔNG -->
+<section class="sec" id="s-tt">
+ <div class="filters"><div><label>Khách</label><select id="tK"></select></div><div><label>Nền tảng</label><select id="tN"></select></div><div><label>Nhân sự</label><select id="tP"></select></div></div>
+ <div class="kpis" id="ttK"></div>
+ <div class="grid">
+  <div class="card c7"><h3>Tỷ lệ đã đăng theo khách</h3><div class="sub">Số bài cam kết trong file MKT so với đã đăng</div><div class="chart"><canvas id="chT"></canvas></div></div>
+  <div class="card c5"><h3>Đề xuất tối ưu</h3><div class="sub">Có bằng chứng số liệu</div><div class="scroll" style="max-height:270px"><table id="tDx"></table></div></div>
+  <div class="card c12"><h3>Khách × kênh</h3><div class="sub">Link kênh và người theo dõi (trang công khai)</div><div class="scroll"><table id="tKe"></table></div>
+  <div class="note">Chi tiết từng bài: <a href="../kpi/" target="_blank">trang KPI truyền thông</a> · Lịch đăng đa kênh: <a href="../" target="_blank">Content Control Center</a>.</div></div>
+ </div>
+</section>
+
+<!-- QUẢNG CÁO -->
+<section class="sec" id="s-qc">
+ <div class="kpis" id="qK"></div>
+ <div class="card"><h3>Chỉ số quảng cáo theo khách</h3><div class="sub">Chỉ đọc số liệu agent đã báo cáo. Không gắn AI vào tài khoản quảng cáo</div><div class="scroll"><table id="tQ"></table></div>
+ <div class="note">Cảnh báo tự động: chi vượt ngân sách, CPA tăng trên 30%, số dư dưới 3 ngày. Make hiện chưa có kết nối Meta Ads / TikTok Ads / Google Ads nên số liệu lấy từ báo cáo agent. Bảng đầy đủ: <a href="https://doagencysave-source.github.io/do-ads-dashboard/" target="_blank">Ads Control Center</a>.</div></div>
+</section>
+
+<!-- TÌM KHÁCH -->
+<section class="sec" id="s-tim">
+ <div class="kpis" id="lK"></div>
+ <div class="card"><h3>Lead do agent tìm</h3><div class="sub">Chạy 06:41 thứ 2–7, chia đều cho sale. Chỉ dữ liệu công khai của doanh nghiệp</div><div class="scroll"><table id="tLd"></table></div>
+ <div class="note">Nguồn quét: Google Maps (ĐN, Quảng Nam cũ, Huế, Quảng Ngãi; SG/HN cho khách sạn, F&B, spa/clinic, BĐS, giáo dục) · tin khai trương (VietnamPlus, Báo Đầu tư, CafeF, báo Đà Nẵng) · lịch hội chợ Sở Công Thương / Trung tâm Khuyến công & XTTM Đà Nẵng · Page Facebook doanh nghiệp đăng không đều · shop TikTok mới · cộng đồng Lark TikTok for Business (thứ 3, thứ 6) · muasamcong.mof.gov.vn (gói truyền thông, sự kiện) · tin tuyển marketing. Không nhắn, không gọi khách, không lấy SĐT/email cá nhân, không vượt captcha.</div></div>
+</section>
+
+<!-- HƯỚNG DẪN -->
+<section class="sec" id="s-hd"><div class="card guide" id="guide"></div></section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);let D,ch={},ROLE;
+const b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function tryLock(L,pw){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+ const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64d(L.salt),iterations:L.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+ return crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(L.iv)},k,b64d(L.key))}
+async function openData(pw){const locks=await (await fetch('locks.json?'+Date.now(),{cache:'no-store'})).json();
+ for(const L of locks){let pk;try{pk=await tryLock(L,pw)}catch(e){continue}
+  const priv=await crypto.subtle.importKey('pkcs8',pk,{name:'RSA-OAEP',hash:'SHA-256'},false,['decrypt']);
+  const E=await (await fetch('data-'+L.role+'.enc.json?'+Date.now(),{cache:'no-store'})).json();
+  const raw=await crypto.subtle.decrypt({name:'RSA-OAEP'},priv,b64d(E.k));const dk=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(E.iv)},dk,b64d(E.d))))}
+ throw new Error('Sai mật khẩu.')}
+$('lockF').onsubmit=async e=>{e.preventDefault();$('lockE').textContent='';$('lockB').disabled=true;
+ try{if(!crypto.subtle)throw new Error('Cần mở trang qua https.');D=await openData($('pw').value);$('pw').value='';$('lock').remove();init()}
+ catch(err){$('lockE').textContent=err.message}finally{const b=$('lockB');if(b)b.disabled=false}};
+$('out').onclick=()=>location.reload();
+
+/* ---------- tiện ích ---------- */
+const uniq=a=>[...new Set(a)].filter(x=>x!==undefined&&x!==null&&x!=='');
+const opts=(el,arr,all)=>{const v=el.value;el.innerHTML=(all?`<option value="">${all}</option>`:'')+arr.map(x=>`<option>${x}</option>`).join('');if(arr.includes(v))el.value=v};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const vnd=x=>x==null?'–':x>=1e6?(x/1e6).toLocaleString('vi-VN',{maximumFractionDigits:1})+'tr':x.toLocaleString('vi-VN');
+const pct=(a,b)=>b?Math.round(a/b*100)+'%':'–';
+const PC={'Lead mới':'#94a3b8','Đã liên hệ':'#0ea5e9','Đã gửi báo giá':'#6366f1','Đàm phán':'#f59e0b','Chốt':'#16a34a','Mất':'#dc2626'};
+const PAL=['#1f3a8a','#f97316','#0ea5e9','#16a34a','#a855f7','#eab308','#ef4444','#14b8a6','#64748b','#ec4899'];
+Chart.defaults.font.family='Inter,system-ui,sans-serif';Chart.defaults.color='#667085';
+const mk=(id,c)=>{ch[id]&&ch[id].destroy();ch[id]=new Chart($(id),c)};
+const kpi=(l,v,s,c)=>`<div class="kpi ${c||''}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s||''}</div></div>`;
+const HEAT={hot:'Nóng',warm:'Ấm',cold:'Lạnh',won:'Đã chốt',rescue:'Cần cứu',missed:'Bị lỡ'};
+const PRI={cao:'Cao',tb:'Vừa',thap:'Thấp'};const TT={todo:'Cần làm',doing:'Đang làm',review:'Chờ duyệt',done:'Xong'};
+
+function init(){
+ ROLE=D.meta.vai_tro;$('meta').textContent='Cập nhật '+D.meta.cap_nhat;$('who').textContent=D.meta.ten;
+ if(ROLE!=='duc')document.querySelectorAll('[data-own]').forEach(b=>b.classList.add('hide'));
+ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));$('s-'+b.dataset.s).classList.add('on');window.scrollTo(0,0)});
+ initTQ();initCRM();initPipe();initViec();if(ROLE==='duc'){initTT();initQC()}initTim();guide()}
+
+/* ---------- TỔNG QUAN ---------- */
+function initTQ(){const d=D.deals,t=D.tasks,open=d.filter(x=>!['Chốt','Mất'].includes(x.pheu));
+ const hot=open.filter(x=>['hot','rescue'].includes(x.nong)),stale=hot.filter(x=>x.tre>3);
+ const od=t.filter(x=>x.tt!=='done'&&x.qua>0),pend=t.filter(x=>x.duyet==='pending');
+ const mo=D.crm.filter(x=>x.mo&&x.tuoi<=90);
+ const val=open.reduce((s,x)=>s+(x.gt||0),0);
+ $('tqK').innerHTML=kpi('Khách đang chăm',open.length,hot.length+' khách nóng','')+kpi('Khách nóng chờ > 3 ngày',stale.length,'cần trả lời ngay','r')
+  +kpi('Việc quá hạn',od.length,'trên Hub','w')+(ROLE==='duc'?kpi('Chờ anh duyệt',pend.length,'việc trên Hub','w')+kpi('Giá trị deal có số',vnd(val),'ước tính, chưa VAT (Hub)','g'):kpi('Lead Lark còn mở',mo.length,'≤ 90 ngày',''));
+ $('tqA').innerHTML=D.canh_bao.length?D.canh_bao.map(([m,s])=>`<div class="alert ${m}"><span class="pill p-${m}">${m==='cao'?'Cao':'Vừa'}</span><div>${esc(s)}</div></div>`).join(''):'<div class="mut">Không có cảnh báo.</div>';
+ const F=D.pheu;mk('chTqF',{type:'bar',data:{labels:F,datasets:[{data:F.map(p=>d.filter(x=>x.pheu===p).length),backgroundColor:F.map(p=>PC[p]),borderRadius:6}]},options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{precision:0}}}}});
+ const top=[...stale.sort((a,b)=>b.tre-a.tre).slice(0,3).map(x=>({t:x.ten,s:x.buoc,m:`Khách ${HEAT[x.nong]} · ${x.tre} ngày chưa cập nhật · ${x.sale}`})),
+  ...od.filter(x=>x.ut==='cao').sort((a,b)=>b.qua-a.qua).slice(0,2).map(x=>({t:x.viec,s:x.khach||'',m:`Quá hạn ${x.qua} ngày · ${x.nguoi}`}))].slice(0,5);
+ $('tqTop').innerHTML='<table><tr><th>#</th><th>Việc</th><th>Bước tiếp theo</th><th>Vì sao</th></tr>'+top.map((x,i)=>`<tr><td>${i+1}</td><td><b>${esc(x.t)}</b></td><td>${esc(x.s)}</td><td class="mut">${esc(x.m)}</td></tr>`).join('')+'</table>'}
+
+/* ---------- CRM ---------- */
+function initCRM(){const c=D.crm,M=uniq(c.map(x=>x.thang)).sort();opts($('cF'),M);opts($('cT'),M);$('cF').value=M.find(m=>m>='2026-01')||M[0];$('cT').value=M[M.length-1];
+ opts($('cS'),uniq(c.map(x=>x.sale)).sort(),ROLE==='duc'?'Tất cả sale':null);opts($('cN'),uniq(c.map(x=>x.nguon)).sort(),'Tất cả nguồn');opts($('cP'),D.pheu,'Tất cả giai đoạn');
+ opts($('cD'),uniq(c.flatMap(x=>x.dv)).sort(),'Tất cả dịch vụ');['cF','cT','cS','cN','cP','cD'].forEach(i=>$(i).onchange=rCRM);$('cQ').oninput=rCRM;rCRM()}
+function rCRM(){const f=$('cF').value,t=$('cT').value,s=$('cS').value,n=$('cN').value,p=$('cP').value,dv=$('cD').value,q=$('cQ').value.toLowerCase();
+ const c=D.crm.filter(x=>x.thang>=f&&x.thang<=t&&(!s||x.sale===s)&&(!n||x.nguon===n)&&(!p||x.pheu===p)&&(!dv||x.dv.includes(dv))&&(!q||x.ten.toLowerCase().includes(q)));
+ const ch_=c.filter(x=>x.pheu==='Chốt').length,mat=c.filter(x=>x.pheu==='Mất').length,mo=c.filter(x=>x.mo),mo3=mo.filter(x=>x.tuoi>3);
+ $('crmK').innerHTML=kpi('Tổng lead',c.length,f+' → '+t)+kpi('Chốt',ch_,'tỷ lệ '+pct(ch_,c.length),'g')+kpi('Mất',mat,pct(mat,c.length),'r')+kpi('Còn mở',mo.length,mo3.length+' lead quá 3 ngày','w');
+ const M=uniq(c.map(x=>x.thang)).sort();mk('chM',{type:'bar',data:{labels:M,datasets:D.pheu.map(p=>({label:p,data:M.map(m=>c.filter(x=>x.thang===m&&x.pheu===p).length),backgroundColor:PC[p],borderRadius:3}))},options:{maintainAspectRatio:false,scales:{x:{stacked:true},y:{stacked:true,ticks:{precision:0}}},plugins:{legend:{position:'bottom',labels:{boxWidth:10}}}}});
+ const N=uniq(c.map(x=>x.nguon));mk('chN',{type:'doughnut',data:{labels:N,datasets:[{data:N.map(n=>c.filter(x=>x.nguon===n).length),backgroundColor:PAL}]},options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:10}}}}});
+ const V=uniq(c.flatMap(x=>x.dv)).sort((a,b)=>c.filter(x=>x.dv.includes(b)).length-c.filter(x=>x.dv.includes(a)).length);
+ mk('chD',{type:'bar',data:{labels:V,datasets:[{label:'Lead',data:V.map(v=>c.filter(x=>x.dv.includes(v)).length),backgroundColor:'#1f3a8a',borderRadius:4},{label:'Chốt',data:V.map(v=>c.filter(x=>x.dv.includes(v)&&x.pheu==='Chốt').length),backgroundColor:'#16a34a',borderRadius:4}]},options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:10}}}}});
+ const S=uniq(c.map(x=>x.sale));$('tS').innerHTML='<tr><th>Sale</th><th class="right">Lead</th><th class="right">Chốt</th><th class="right">Mất</th><th class="right">Tỷ lệ chốt</th><th class="right">Mở > 3 ngày</th></tr>'+
+  S.map(s=>{const a=c.filter(x=>x.sale===s),k=a.filter(x=>x.pheu==='Chốt').length;return [s,a.length,k,a.filter(x=>x.pheu==='Mất').length,a.filter(x=>x.mo&&x.tuoi>3).length]}).sort((a,b)=>b[1]-a[1])
+  .map(([s,n,k,m,o])=>`<tr><td>${esc(s)}</td><td class="right">${n}</td><td class="right">${k}</td><td class="right">${m}</td><td class="right">${pct(k,n)}</td><td class="right">${o?`<span class="pill p-r">${o}</span>`:0}</td></tr>`).join('');
+ $('tL').innerHTML='<tr><th>Ngày</th><th>Khách</th><th>Giai đoạn</th><th>Trạng thái Lark</th><th>Sale</th><th>Nguồn</th><th>Dịch vụ</th></tr>'+c.slice(0,400).map(x=>`<tr><td>${x.ngay.split('-').reverse().join('/')}</td><td>${esc(x.ten)}</td><td><span class="pill" style="background:${PC[x.pheu]}22;color:${PC[x.pheu]}">${x.pheu}</span></td><td>${esc(x.tt)}</td><td>${esc(x.sale)}</td><td>${esc(x.nguon)}</td><td class="mut">${esc(x.dv.join(', '))}</td></tr>`).join('');
+ $('crmNote').textContent='Lead mới nhất trên Lark: '+D.meta.lead_cuoi.split('-').reverse().join('/')+'. Giai đoạn phễu suy ra từ cột "Quy trình tư vấn" + "Trạng thái tư vấn" + "Đã thêm HĐ". Bảng chưa có cột "Ngày liên hệ gần nhất" nên "mở > 3 ngày" tính từ ngày tạo lead.'}
+
+/* ---------- PIPELINE ---------- */
+function initPipe(){const d=D.deals;opts($('pS'),uniq(d.map(x=>x.sale)).sort(),'Tất cả');opts($('pH'),uniq(d.map(x=>x.nong)).map(h=>HEAT[h]||h),'Tất cả');opts($('pK'),uniq(d.map(x=>x.kenh)).sort(),'Tất cả');
+ ['pS','pH','pK'].forEach(i=>$(i).onchange=rPipe);$('pQ').oninput=rPipe;rPipe()}
+function rPipe(){const s=$('pS').value,h=$('pH').value,k=$('pK').value,q=$('pQ').value.toLowerCase();
+ const d=D.deals.filter(x=>(!s||x.sale===s)&&(!h||HEAT[x.nong]===h)&&(!k||x.kenh===k)&&(!q||x.ten.toLowerCase().includes(q)));
+ $('kan').innerHTML=D.pheu.map(p=>{const a=d.filter(x=>x.pheu===p).sort((x,y)=>(y.tre||0)-(x.tre||0));
+  return `<div class="col"><h4>${p}<span class="pill p-n">${a.length}</span></h4>`+a.map(x=>{const warn=['hot','rescue'].includes(x.nong)&&x.tre>3&&!['Chốt','Mất'].includes(p);
+   return `<div class="dc" style="${warn?'border-color:#fca5a5;background:#fff7f7':''}"><b>${esc(x.ten)}</b><span class="pill p-${x.nong}">${HEAT[x.nong]||x.nong}</span> <span class="mut">${esc(x.kenh)} · ${esc(x.sale)}</span>
+    <div class="m">${esc(x.buoc)}</div><div class="m">${x.cuoi?'Tin cuối '+x.cuoi.split('-').reverse().join('/')+' · trễ '+x.tre+' ngày':''}${x.gt?' · '+vnd(x.gt):''}</div></div>`}).join('')+'</div>'}).join('')}
+
+/* ---------- VIỆC ---------- */
+function initViec(){const t=D.tasks;opts($('vN'),uniq(t.map(x=>x.nguoi)).sort(),'Tất cả');opts($('vB'),uniq(t.map(x=>x.bp)).sort(),'Tất cả');opts($('vT'),uniq(t.map(x=>TT[x.tt]||x.tt)),'Tất cả');opts($('vU'),uniq(t.map(x=>PRI[x.ut]||x.ut)),'Tất cả');
+ ['vN','vB','vT','vU'].forEach(i=>$(i).onchange=rViec);$('vQ').oninput=rViec;rViec()}
+function rViec(){const n=$('vN').value,b=$('vB').value,tt=$('vT').value,u=$('vU').value,q=$('vQ').value.toLowerCase();
+ const t=D.tasks.filter(x=>(!n||x.nguoi===n)&&(!b||x.bp===b)&&(!tt||(TT[x.tt]||x.tt)===tt)&&(!u||(PRI[x.ut]||x.ut)===u)&&(!q||(x.viec+x.khach).toLowerCase().includes(q)));
+ const od=t.filter(x=>x.qua>0),od7=t.filter(x=>x.qua>7);
+ $('vK').innerHTML=kpi('Việc mở',t.length,'')+kpi('Quá hạn',od.length,od7.length+' việc quá 7 ngày','r')+kpi('Chờ duyệt',t.filter(x=>x.duyet==='pending').length,'','w')+kpi('Ưu tiên cao',t.filter(x=>x.ut==='cao').length,'','');
+ const B=uniq(t.map(x=>x.bp));mk('chV',{type:'bar',data:{labels:B,datasets:[{label:'Quá hạn',data:B.map(v=>t.filter(x=>x.bp===v&&x.qua>0).length),backgroundColor:'#dc2626',borderRadius:4},{label:'Còn hạn / không hạn',data:B.map(v=>t.filter(x=>x.bp===v&&!x.qua).length),backgroundColor:'#94a3b8',borderRadius:4}]},options:{maintainAspectRatio:false,scales:{x:{stacked:true},y:{stacked:true,ticks:{precision:0}}},plugins:{legend:{position:'bottom',labels:{boxWidth:10}}}}});
+ $('tVo').innerHTML='<tr><th>Việc</th><th>Người</th><th class="right">Quá hạn</th></tr>'+[...od].sort((a,b)=>b.qua-a.qua).slice(0,15).map(x=>`<tr><td>${esc(x.viec)}</td><td>${esc(x.nguoi)}</td><td class="right"><span class="pill p-r">${x.qua} ngày</span></td></tr>`).join('');
+ $('tV').innerHTML='<tr><th>Việc</th><th>Khách</th><th>Người</th><th>Bộ phận</th><th>Ưu tiên</th><th>Trạng thái</th><th>Hạn</th></tr>'+t.map(x=>`<tr><td>${esc(x.viec)}</td><td class="mut">${esc(x.khach)}</td><td>${esc(x.nguoi)}</td><td>${esc(x.bp)}</td><td><span class="pill p-${x.ut}">${PRI[x.ut]||x.ut}</span></td><td>${TT[x.tt]||x.tt}${x.duyet==='pending'?' · <span class="pill p-y">chờ duyệt</span>':''}</td><td>${x.han?x.han.split('-').reverse().join('/'):'–'}${x.qua?` <span class="pill p-r">+${x.qua}</span>`:''}</td></tr>`).join('')}
+
+/* ---------- TRUYỀN THÔNG ---------- */
+function initTT(){const K=D.content;if(!K){$('s-tt').innerHTML='<div class="card">Chưa có dữ liệu.</div>';return}
+ opts($('tK'),K.clients.map(c=>c.khach),'Tất cả khách');opts($('tN'),uniq(K.items.map(i=>i.nen_tang)),'Tất cả nền tảng');opts($('tP'),uniq(K.items.map(i=>i.nhan_su)).sort(),'Tất cả nhân sự');
+ ['tK','tN','tP'].forEach(i=>$(i).onchange=rTT);rTT()}
+function rTT(){const K=D.content,k=$('tK').value,n=$('tN').value,p=$('tP').value;const it=K.items.filter(i=>(!k||i.khach===k)&&(!n||i.nen_tang===n)&&(!p||i.nhan_su===p));
+ const dd=it.filter(i=>i.trang_thai==='Đã đăng').length,qh=it.filter(i=>i.qua_han).length;
+ $('ttK').innerHTML=kpi('Đầu việc '+K.ky,it.length,'trong file MKT')+kpi('Đã đăng',dd,pct(dd,it.length),'g')+kpi('Quá hạn chưa đăng',qh,'','r')+kpi('Cập nhật',K.cap_nhat,'2 ngày/lần','');
+ const C=uniq(it.map(i=>i.khach));mk('chT',{type:'bar',data:{labels:C,datasets:[{label:'Đã đăng',data:C.map(c=>it.filter(i=>i.khach===c&&i.trang_thai==='Đã đăng').length),backgroundColor:'#16a34a',borderRadius:4},{label:'Chưa đăng',data:C.map(c=>it.filter(i=>i.khach===c&&i.trang_thai!=='Đã đăng').length),backgroundColor:'#f59e0b',borderRadius:4}]},options:{indexAxis:'y',maintainAspectRatio:false,scales:{x:{stacked:true,ticks:{precision:0}},y:{stacked:true}},plugins:{legend:{position:'bottom',labels:{boxWidth:10}}}}});
+ $('tDx').innerHTML='<tr><th>Mức</th><th>Khách</th><th>Đề xuất</th></tr>'+K.de_xuat.filter(x=>!k||x.khach===k).map(x=>`<tr><td><span class="pill p-${x.muc==='Cao'?'cao':x.muc==='Vừa'?'vua':'thap'}">${x.muc}</span></td><td>${esc(x.khach)}<div class="mut">${esc(x.nen_tang)}</div></td><td>${esc(x.van_de)}<div class="mut">→ ${esc(x.de_xuat)} (giao ${esc(x.giao)})</div></td></tr>`).join('');
+ const NT=['Facebook','TikTok','Google Maps','Website','Instagram'];$('tKe').innerHTML='<tr><th>Khách</th>'+NT.map(n=>`<th>${n}</th>`).join('')+'</tr>'+K.clients.filter(c=>!k||c.khach===k).map(c=>`<tr><td><b>${esc(c.khach)}</b></td>`+NT.map(n=>{const x=c.kenh[n];if(!x)return '<td class="mut">–</td>';return `<td>${x.link?`<a href="${esc(x.link)}" target="_blank">Mở</a>`:'<span class="pill p-r">Thiếu link</span>'} ${x.followers?'· '+esc(x.followers):''}</td>`}).join('')+'</tr>').join('')}
+
+/* ---------- QUẢNG CÁO ---------- */
+function initQC(){const a=D.ads;const warn=a.filter(x=>x.canh_bao);
+ $('qK').innerHTML=kpi('Tài khoản theo dõi',a.length,'')+kpi('Có cảnh báo',warn.length,'số dư, dừng, chưa chạy','r');
+ $('tQ').innerHTML='<tr><th>Khách</th><th>Nền tảng</th><th>Kỳ</th><th class="right">Chi tiêu</th><th class="right">Hiển thị</th><th class="right">Click</th><th class="right">CTR</th><th class="right">CPC</th><th>So với KPI</th><th>Cảnh báo</th><th>Nguồn</th></tr>'+
+  a.map(x=>{const cpc=x.click?x.chi/x.click:null;const f=v=>v==null?'–':x.tien==='USD'?'$'+v.toLocaleString('en-US',{maximumFractionDigits:2}):vnd(v);
+   return `<tr><td><b>${esc(x.khach)}</b></td><td>${esc(x.nen_tang)}</td><td>${esc(x.ky)}</td><td class="right">${f(x.chi)}</td><td class="right">${x.hien_thi?.toLocaleString('vi-VN')??'–'}</td><td class="right">${x.click?.toLocaleString('vi-VN')??'–'}</td><td class="right">${x.ctr!=null?x.ctr+'%':'–'}</td><td class="right">${cpc!=null?f(cpc):'–'}</td><td>${esc(x.kpi)}<div class="mut">${esc(x.dat)}</div></td><td>${x.canh_bao?`<span class="pill p-r">${esc(x.canh_bao)}</span>`:''}</td><td class="mut">${esc(x.nguon)}</td></tr>`}).join('')}
+
+/* ---------- TÌM KHÁCH ---------- */
+function initTim(){const L=D.leads||[];const hi=L.filter(x=>x.diem>=8);
+ $('lK').innerHTML=kpi('Lead agent tìm',L.length,'tích lũy')+kpi('Điểm ≥ 8 / khách lớn',hi.length,'báo Giám đốc trước','w')+kpi('Mục tiêu',"10–20",'lead chất lượng/ngày','');
+ $('tLd').innerHTML='<tr><th>Ngày</th><th>Doanh nghiệp</th><th>Ngành · Khu vực</th><th>Điểm yếu truyền thông</th><th>Nên đề xuất</th><th class="right">Điểm</th><th>Sale</th><th>Bằng chứng</th></tr>'+
+  (L.length?L.map(x=>`<tr><td>${esc(x.ngay)}</td><td><b>${esc(x.ten)}</b><div class="mut">${esc(x.kenh||'')}</div></td><td>${esc(x.nganh)} · ${esc(x.khu_vuc)}</td><td>${esc(x.diem_yeu)}</td><td>${esc(x.de_xuat)}</td><td class="right"><span class="pill ${x.diem>=8?'p-r':'p-b'}">${x.diem}</span></td><td>${esc(x.sale)}</td><td><a href="${esc(x.link)}" target="_blank">${esc(x.nguon)}</a></td></tr>`).join(''):'<tr><td colspan="8" class="mut">Agent chạy lượt đầu sáng 01/12. Lead sẽ hiện ở đây và trong bảng Cơ hội khách hàng trên Lark.</td></tr>')}
+
+/* ---------- HƯỚNG DẪN ---------- */
+function guide(){$('guide').innerHTML=`<h3>Hướng dẫn 1 trang cho team</h3>
+<h4>Sales</h4><ol>
+<li>Mọi khách mới (Zalo, Page, web, giới thiệu) → nhập ngay vào Lark <b>HUB DO AGENCY → Cơ hội khách hàng</b> trong ngày, kể cả khi mới chỉ hỏi giá.</li>
+<li>Mỗi lần nói chuyện với khách: cập nhật <b>Trạng thái tư vấn</b>, <b>Ngày liên hệ gần nhất</b> và <b>Bước tiếp theo</b> (1 câu, có ngày).</li>
+<li>Khách công ty trên 100 người hoặc hợp đồng trên 30 triệu/tháng: ghi <b>Quy mô DN</b> và báo Giám đốc ngay.</li>
+<li>Lead quá 3 ngày chưa chăm sẽ hiện đỏ trên Command Center và trong tin nhắc 16:30.</li>
+<li>Lead do agent tìm (nguồn "Agent tìm khách"): đọc điểm yếu + đề xuất, tự quyết cách liên hệ. Agent không nhắn hay gọi khách.</li></ol>
+<h4>Account, Content, Media, Design</h4><ol>
+<li>Lịch đăng của khách ghi trong file <b>MKT + tên dự án</b>, tab LICH_DANG: cột trạng thái + link bài sau khi đăng.</li>
+<li>Việc nội bộ nhận trên Lark, báo cáo ngay trong Lark (đổi trạng thái, thêm link sản phẩm). Không cần nhập chỗ khác.</li>
+<li>Trước 16:30 cập nhật trạng thái việc trong ngày.</li></ol>
+<h4>Quảng cáo</h4><ol><li>Số liệu quảng cáo chỉ đọc qua báo cáo. Khi chi vượt ngân sách hoặc CPA tăng trên 30%, trang hiện cảnh báo, Giám đốc duyệt rồi mới giao xử lý.</li></ol>
+<h4>Quyền xem</h4><ol><li>Mỗi sale có mật khẩu riêng, chỉ thấy khách và việc của mình. Giám đốc thấy toàn bộ.</li><li>Trang không chứa SĐT, email khách. Giá trị hợp đồng chỉ hiện với Giám đốc. Dữ liệu được mã hóa, không ai đọc được nếu không có mật khẩu.</li></ol>`}
+</script>
+</body>
+</html>
