@@ -54,7 +54,7 @@ details.how{background:var(--card);border:1px solid var(--line);border-radius:12
 <header><div><h1>KPI Truyền thông khách hàng · Do Agency</h1><div class="s" id="meta"></div></div><div class="hbtn"><button id="bPrint">In / Lưu PDF</button><button id="bCsv">Tải CSV bài đăng</button></div></header>
 <div class="wrap">
 <div class="filters">
- <div><label>Xem theo</label><select id="fP"><option value="thang">Tháng 11/2026</option><option value="T45">Tuần T45 (02–08/11)</option><option value="T46">Tuần T46 (09–15/11)</option><option value="T47">Tuần T47 (16–22/11)</option><option value="T48">Tuần T48 (23–29/11)</option><option value="T49">Tuần T49 (30/11–06/12)</option></select></div>
+ <div><label>Xem theo</label><select id="fP"><option value="thang">Tháng 11/2026 (kỳ chấm)</option><option value="thang12">Tháng 12/2026 (đến nay)</option><option value="tat">Tất cả bài</option><option value="T45">Tuần T45 (02–08/11)</option><option value="T46">Tuần T46 (09–15/11)</option><option value="T47">Tuần T47 (16–22/11)</option><option value="T48">Tuần T48 (23–29/11)</option><option value="T49">Tuần T49 (30/11–06/12)</option></select></div>
  <div><label>Khách hàng</label><select id="fK"></select></div>
  <div><label>Nền tảng</label><select id="fN"></select></div>
  <div><label>Hạng mục</label><select id="fH"></select></div>
@@ -122,7 +122,7 @@ $("lf").onsubmit=e=>{e.preventDefault();tryLogin($("pw").value)};
 try{const s=sessionStorage.getItem("kpw");if(s)tryLogin(s)}catch(e){}
 const opts=(el,arr,all)=>{const v=el.value;el.innerHTML=`<option value="">${all}</option>`+arr.map(x=>`<option>${esc(x)}</option>`).join("");if(arr.includes(v))el.value=v};
 const staffAll=()=>uniq(D.clients.flatMap(c=>c.nhan_su.map(s=>s[0]))).sort((a,b)=>a.localeCompare(b));
-function init(){$("meta").textContent="Cập nhật: "+D.cap_nhat+" · Tự cập nhật 2 ngày/lần";$("src").textContent="Nguồn: "+D.nguon+". Tăng trưởng người theo dõi tính từ mốc 30/11/2026.";
+function init(){$("meta").textContent="Cập nhật: "+D.cap_nhat+" · Tự cập nhật 2 ngày/lần";$("src").textContent="Nguồn: "+D.nguon+"."+(D.ky?" Kỳ: "+D.ky+".":"");
  opts($("fK"),D.clients.map(c=>c.khach),"Tất cả khách");opts($("fN"),NT,"Tất cả nền tảng");opts($("fH"),uniq(D.posts.map(p=>p.hang_muc)).sort(),"Tất cả hạng mục");opts($("fS"),staffAll(),"Tất cả nhân sự");
  ["fP","fK","fN","fH","fM","fS"].forEach(i=>$(i).onchange=render);$("fQ").oninput=render;$("rs").onclick=()=>{["fK","fN","fH","fM","fQ","fS"].forEach(i=>$(i).value="");$("fP").value="thang";render()};
  $("bPrint").onclick=()=>window.print();$("bCsv").onclick=csv;render()}
@@ -134,7 +134,7 @@ function sel(){const k=$("fK").value,n=$("fN").value,m=$("fM").value,s=$("fS").v
  return D.clients.filter(c=>(!k||c.khach===k)&&(!m||c.muc===m)&&(!n||c.kenh.some(x=>x[0]===n))&&(!s||c.nhan_su.some(x=>x[0]===s))&&(!q||JSON.stringify(c).toLowerCase().includes(q)))}
 function render(){
  const cl=sel(),names=cl.map(c=>c.khach),p=$("fP").value,n=$("fN").value,h=$("fH").value,q=$("fQ").value.toLowerCase();
- const ps=D.posts.filter(x=>names.includes(x.khach)&&(p==="thang"||x.tuan===p)&&(!n||x.nen_tang===n)&&(!h||x.hang_muc===h)&&(!q||(x.tieu_de+x.khach).toLowerCase().includes(q)));
+ const ps=D.posts.filter(x=>names.includes(x.khach)&&(p==="tat"||(p==="thang"?x.ngay.endsWith("/11/2026"):p==="thang12"?x.ngay.endsWith("/12/2026"):x.tuan===p))&&(!n||x.nen_tang===n)&&(!h||x.hang_muc===h)&&(!q||(x.tieu_de+x.khach).toLowerCase().includes(q)));
  const sc=cl.filter(c=>c.diem);const kh=sc.reduce((s,c)=>s+c.kpi.ke_hoach,0),dk=sc.reduce((s,c)=>s+c.kpi.dung_ke_hoach,0);
  $("kpis").innerHTML=[["Điểm KPI trung bình",sc.length?Math.round(sc.reduce((s,c)=>s+c.diem.tong,0)/sc.length):"–","Các khách đã chấm"],["Đúng kế hoạch",kh?Math.round(dk/kh*100)+"%":"–",dk+"/"+kh+" bài kế hoạch đã lên kênh"],["Bài đã lên kênh",ps.length,"Xác minh trực tiếp trên kênh"],["Tổng cảm xúc",fmt(ps.reduce((s,x)=>s+x.cam_xuc,0)),"Trong kỳ đang lọc"],["Khách báo động",cl.filter(c=>c.muc==="Báo động").length,"Kênh đứng hoặc trễ lịch"]]
   .map(([t,v,s])=>`<div class="kpi"><div class="s">${t}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
