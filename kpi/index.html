@@ -54,7 +54,7 @@ details.how{background:var(--card);border:1px solid var(--line);border-radius:12
 <header><div><h1>KPI Truyền thông khách hàng · Do Agency</h1><div class="s" id="meta"></div></div><div class="hbtn"><button id="bPrint">In / Lưu PDF</button><button id="bCsv">Tải CSV bài đăng</button></div></header>
 <div class="wrap">
 <div class="filters">
- <div><label>Xem theo</label><select id="fP"><option value="thang">Tháng 11/2026 (kỳ chấm)</option><option value="thang12">Tháng 12/2026 (đến nay)</option><option value="tat">Tất cả bài</option><option value="T45">Tuần T45 (02–08/11)</option><option value="T46">Tuần T46 (09–15/11)</option><option value="T47">Tuần T47 (16–22/11)</option><option value="T48">Tuần T48 (23–29/11)</option><option value="T49">Tuần T49 (30/11–06/12)</option></select></div>
+ <div><label>Xem theo</label><select id="fP"><option value="thang">Tháng 11/2026 (kỳ chấm)</option><option value="thang12">Tháng 12/2026 (đến nay)</option><option value="tat">Tất cả bài</option><option value="T45">Tuần T45 (02–08/11)</option><option value="T46">Tuần T46 (09–15/11)</option><option value="T47">Tuần T47 (16–22/11)</option><option value="T48">Tuần T48 (23–29/11)</option><option value="T49">Tuần T49 (30/11–06/12)</option><option value="T50">Tuần T50 (07–13/12)</option></select></div>
  <div><label>Khách hàng</label><select id="fK"></select></div>
  <div><label>Nền tảng</label><select id="fN"></select></div>
  <div><label>Hạng mục</label><select id="fH"></select></div>
@@ -144,7 +144,7 @@ function render(){
  const line=i=>tm.map((c,j)=>({label:c.khach,data:M.map(m=>c.thang[m]?c.thang[m][i]:null),borderColor:PAL[j%10],backgroundColor:PAL[j%10],tension:.3,spanGaps:true,pointRadius:4}));
  const lo={maintainAspectRatio:false,...lg,scales:{x:{grid:{display:false}},y:{beginAtZero:true,grid:{color:"#eef0f4"}}}};
  mk("c3",{type:"line",data:{labels:M.map(m=>"T"+m.replace("/","/")),datasets:line(0)},options:lo});mk("c4",{type:"line",data:{labels:M.map(m=>"T"+m),datasets:line(1)},options:lo});
- const W=["T44","T45","T46","T47","T48","T49"],pk=uniq(ps.map(x=>x.khach));
+ const W=["T44","T45","T46","T47","T48","T49","T50"],pk=uniq(ps.map(x=>x.khach));
  mk("c5",{type:"bar",data:{labels:W,datasets:pk.map((kk,i)=>({label:kk,data:W.map(w=>ps.filter(x=>x.khach===kk&&x.tuan===w).length),backgroundColor:PAL[i%10],borderRadius:4}))},options:{maintainAspectRatio:false,...lg,scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,beginAtZero:true,grid:{color:"#eef0f4"},ticks:{precision:0}}}}});
  const hm=uniq(ps.map(x=>x.hang_muc)).map(x=>[x,ps.filter(y=>y.hang_muc===x).length]).sort((a,b)=>b[1]-a[1]);
  mk("c6",{type:"doughnut",data:{labels:hm.map(x=>x[0]),datasets:[{data:hm.map(x=>x[1]),backgroundColor:PAL,borderWidth:2,borderColor:"#fff"}]},options:{maintainAspectRatio:false,cutout:"62%",plugins:{legend:{position:"right",labels:{boxWidth:10,font:{size:11}}}}}});
